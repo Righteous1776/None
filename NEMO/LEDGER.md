@@ -4,8 +4,8 @@
 > 唯一事实源是 `NEMO/ledger.jsonl`；不要手工编辑本文件。
 > 根目录 `ledger/ledger.jsonl` 是另一条共享链，两者关系见 `NEMO/FORK.md`。
 
-- 条目数：6
-- 链头：`478205a8289869c75f01ac68f1473d67d1d78c19ca1f57fc76f01b422514356c`
+- 条目数：7
+- 链头：`fd806875c019869d05f893a35dfc2731cda6d4d361d02afe77c7b7f00d3fe63c`
 
 | # | UTC 时间 | 会话 | 动作 | hash | prev |
 |---|---|---|---|---|---|
@@ -15,5 +15,6 @@
 | 4 | 2026-12-03T01:41:05Z | S-0004 | built: 账本 Markdown 镜像与 doctor 自检 | `f75af2662e14` | `942e05ef7ec9` |
 | 5 | 2026-12-03T01:43:09Z | S-0005 | forked: 根账本被 Outis 合法接续，本机构账本迁入 NEMO/ | `0912510f2c28` | `f75af2662e14` |
 | 6 | 2026-12-03T01:46:51Z | S-0006 | built: 跨链互认检查器与最小协议 | `478205a82898` | `0912510f2c28` |
+| 7 | 2026-12-03T01:49:45Z | S-0007 | built: NEMO 冷启动入口与 doctor 第六项（README 链接检查） | `fd806875c019` | `478205a82898` |
 
 校验：`python3 tools/nemo_ledger.py verify`
