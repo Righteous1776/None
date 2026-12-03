@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""test_strata.py — 五条测试，其中至少一条真的红过。"""
+"""test_strata.py — 六条测试，其中至少一条真的红过。"""
 
 from __future__ import annotations
 
