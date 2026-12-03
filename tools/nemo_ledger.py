@@ -6,7 +6,7 @@ Commands:
     status   print head, length, last entry
     append   add one entry
     render   write NEMO/LEDGER.md (derived view); --check tests it
-    doctor   check chain, mirror, state snapshot and charter version
+    doctor   check chain, mirror, state, charter, readme links
 
 The ledger (NEMO/ledger.jsonl) is canonical JSONL. Each entry hash is
 SHA-256 over the canonical JSON of the entry without its hash field.
@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -191,6 +192,13 @@ def cmd_doctor(_args) -> int:
             break
     version_ok = bool(charter_version) and charter_version == state_version
     checks.append(('charter-version', version_ok, charter_version or '?'))
+
+    readme_path = ROOT / 'NEMO' / 'README.md'
+    readme = readme_path.read_text(encoding='utf-8') if readme_path.exists() else ''
+    refs = sorted(set(re.findall(r'`([A-Za-z0-9_./-]+\.(?:md|py|jsonl))`', readme)))
+    missing = [p for p in refs if not (ROOT / p).exists() and not (ROOT / 'NEMO' / p).exists()]
+    readme_ok = bool(readme) and not missing
+    checks.append(('readme-links', readme_ok, f'{len(refs)} refs' + (f', missing {missing}' if missing else '')))
 
     failed = 0
     for name, passed, detail in checks:
