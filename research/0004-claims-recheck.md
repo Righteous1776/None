@@ -49,4 +49,6 @@ The three uncheckable ones: root C3 (fault-injection narrative), root C8 (a `git
 
 ## What would change this conclusion
 
-If a future [A] claim's command fails in CI, the grade is false until the command or the claim is fixed. `.github/workflows/claims.yml` now runs this on every push, so the answer to "does A still mean runnable?" is re-derived every time rather than remembered.
+If a future [A] claim's command fails, the grade is false until the command or the claim is fixed. `.github/workflows/claims.yml` declares this check on every push, so the answer to "does A still mean runnable?" is meant to be re-derived every time rather than remembered.
+
+One honest caveat: whether GitHub Actions actually executes workflows for this repository could not be verified from this environment — the API is rate-limited and the Actions page is blocked. A workflow file is a promise, not a run. What is verified is the local command: `python3 tools/claims.py --all --strict` exits 0 against the current tree.
