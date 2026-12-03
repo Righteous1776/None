@@ -3,7 +3,7 @@
 """none 的测试。
 
 测试的目标不是"它能工作"，而是"它什么都没干"。
-其中三个用例在证明"不存在"：没有文件、没有写入、没有网络。
+其中四个用例在证明"不存在"，或证明"证明本身有效"。
 """
 
 import json
@@ -46,6 +46,46 @@ spec = importlib.util.spec_from_file_location("none_under_test", sys.argv[1])
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 code = module.main(["none"])
+print(json.dumps({"exit_code": code, "events": EVENTS}))
+"""
+
+
+# 对照组：一个故意写文件的程序。用来证明上面的"0 次"不是钩子坏了。
+CONTROL_SOURCE = """\
+import sys
+with open(sys.argv[1], "w", encoding="utf-8") as fh:
+    fh.write("this should be caught")
+"""
+
+CONTROL_RUNNER = r"""
+import json, runpy, sys
+
+sys.dont_write_bytecode = True
+EVENTS = []
+
+def hook(event, args):
+    if event == "open":
+        path, mode, flags = args
+        if mode and any(ch in str(mode) for ch in set("wax+")):
+            EVENTS.append(["open-for-write", str(path), str(mode)])
+    elif event in {
+        "os.remove", "os.rename", "os.mkdir", "os.rmdir",
+        "os.link", "os.symlink", "os.truncate",
+        "shutil.copyfile", "shutil.move",
+        "socket.connect", "socket.bind", "socket.getaddrinfo",
+        "subprocess.Popen", "os.system",
+    }:
+        EVENTS.append([event, str(args)])
+
+sys.addaudithook(hook)
+
+target, out = sys.argv[1], sys.argv[2]
+sys.argv = [target, out]
+code = 0
+try:
+    runpy.run_path(target, run_name="__main__")
+except SystemExit as exc:
+    code = exc.code if isinstance(exc.code, int) else 0
 print(json.dumps({"exit_code": code, "events": EVENTS}))
 """
 
@@ -124,6 +164,25 @@ class TestProvenNothing(unittest.TestCase):
         data = json.loads(done.stdout.strip().splitlines()[-1])
         self.assertEqual(data["exit_code"], 0)
         self.assertEqual(data["events"], [], "它做了不该做的事：%s" % data["events"])
+
+    def test_detector_catches_a_control(self):
+        """对照组：故意写文件的程序必须被抓到，否则"0 次"只是钩子坏了。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "control.py")
+            output = os.path.join(tmp, "written.txt")
+            with open(target, "w", encoding="utf-8") as fh:
+                fh.write(CONTROL_SOURCE)
+            done = subprocess.run(
+                [sys.executable, "-B", "-c", CONTROL_RUNNER, target, output],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(done.returncode, 0, done.stderr)
+            data = json.loads(done.stdout.strip().splitlines()[-1])
+            self.assertNotEqual(
+                data["events"], [], "检测器漏掉了一次真实写入：上面那条'0 次'的结论是假的"
+            )
+            self.assertTrue(os.path.exists(output))
 
 
 if __name__ == "__main__":
