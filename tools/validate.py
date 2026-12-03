@@ -5,18 +5,6 @@ Only what a program can check. Articles that rest on judgment are listed at
 the end of a run, so that a green result is never mistaken for a good
 repository (Charter Article 7).
 
-Scope, revised 2026-12-03. This checker was written when the repository had
-one constitution and one tree. It now has five territories and four
-validators (see `TERRITORIES.md`). Three checks from the first version —
-"only one charter", "decision records are complete", "every document is
-listed in the manifest" — assumed a single centre and were retired rather
-than patched to pass. A checker for one constitution cannot judge a
-federation.
-
-What remains is true of any tree: the charter still has its articles, the
-log is well formed and signed, the ledger chain is intact, claims are
-graded, and the cold-start path fits its budget.
-
     python3 tools/validate.py [--root DIR]
 
 Exit code 0 when every check passes, 1 otherwise.
@@ -38,6 +26,7 @@ import nemo_ledger  # noqa: E402
 BUDGET_BYTES = 12_000
 LOG_HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2}) · .+$")
 GRADES = ("[A]", "[B]", "[C]", "[D]")
+DOC_DIRS = ("", "decisions", "research", "ledger", "state", "amendments", "field", "works", "log", "NEMO")
 
 
 @dataclass
@@ -54,18 +43,64 @@ def read(root: Path, rel: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
+ARTICLE_CN = re.compile(r"^##\s*第\s*(\d+)\s*条", re.M)
+ARTICLE_EN = re.compile(r"^##\s*(\d+)\.\s", re.M)
+
+
+def _article_numbers(text: str) -> List[int]:
+    """Read the article numbering actually used by a charter.
+
+    The first version of this function looked for `## 0. Article 0` — a format
+    no charter in this repository has ever used. Every unit test built its
+    fixture from the same wrong assumption, so the suite stayed green while the
+    check failed on the real `CHARTER.md`. Accept both forms; tests/test_real_tree.py
+    pins the real one.
+    """
+    numbers = [int(n) for n in ARTICLE_CN.findall(text)]
+    if not numbers:
+        numbers = [int(n) for n in ARTICLE_EN.findall(text)]
+    return numbers
+
+
 def check_charter(root: Path) -> Check:
     text = read(root, "CHARTER.md")
     if not text:
         return Check("charter exists and has articles 0-10", False, "CHARTER.md missing")
-    missing = [
-        str(i)
-        for i in range(11)
-        if ("## %d." % i) not in text and ("第 %d 条" % i) not in text
-    ]
+    numbers = _article_numbers(text)
+    if not numbers:
+        return Check("charter exists and has articles 0-10", False,
+                     "no article headings found (expected `## 第 N 条`)")
+    missing = [str(i) for i in range(max(numbers) + 1) if i not in numbers]
     if missing:
-        return Check("charter exists and has articles 0-10", False, "missing articles: " + ", ".join(missing))
-    return Check("charter exists and has articles 0-10", True, "11 articles")
+        return Check("charter exists and has articles 0-10", False,
+                     "missing articles: " + ", ".join(missing))
+    if max(numbers) < 10:
+        return Check("charter exists and has articles 0-10", False,
+                     "articles stop at %d, expected 0-10" % max(numbers))
+    # 第 8 条 requires every article to carry an expiry date. That requirement is
+    # traceable to the charter; the old `Nullius in verba` motto check was not.
+    if not re.search(r"失效日\s*\d{4}-\d{2}-\d{2}", text):
+        return Check("charter exists and has articles 0-10", False,
+                     "no sunset date (Article 8)")
+    return Check("charter exists and has articles 0-10", True,
+                 "%d articles, 0-%d, sunset dated" % (len(numbers), max(numbers)))
+
+
+def check_spine(root: Path) -> Check:
+    charters = [p for p in root.rglob("CHARTER.md") if ".git" not in p.parts]
+    others = [p for p in charters if p.parent != root]
+    if not others:
+        return Check("only one charter is in force", True, "root CHARTER.md only")
+    manifest = read(root, "MANIFEST.md")
+    unmarked = []
+    for path in others:
+        rel = path.relative_to(root).as_posix()
+        line = next((l for l in manifest.splitlines() if ("`%s`" % rel) in l), "")
+        if "superseded" not in line.lower():
+            unmarked.append(rel)
+    if unmarked:
+        return Check("only one charter is in force", False, "not marked superseded: " + ", ".join(unmarked))
+    return Check("only one charter is in force", True, "%d older charter marked superseded" % len(others))
 
 
 def check_budget(root: Path) -> Check:
@@ -187,21 +222,60 @@ def check_claims(root: Path) -> Check:
     return Check("claims carry grades and bases", True, "%d claims graded" % len(rows))
 
 
+def check_decisions(root: Path) -> Check:
+    directory = root / "decisions"
+    files = sorted(directory.glob("*.md")) if directory.is_dir() else []
+    if not files:
+        return Check("decision records are complete", False, "no decisions")
+    problems = []
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        if "- **Status:**" not in text:
+            problems.append("%s: no status" % path.name)
+        if "- **Date:**" not in text:
+            problems.append("%s: no date" % path.name)
+        if "what would show this was wrong" not in text.lower():
+            problems.append("%s: no disproof section" % path.name)
+    if problems:
+        return Check("decision records are complete", False, "; ".join(problems))
+    return Check("decision records are complete", True, "%d records" % len(files))
+
+
+def check_manifest(root: Path) -> Check:
+    manifest = read(root, "MANIFEST.md")
+    if not manifest:
+        return Check("every document is listed in the manifest", False, "MANIFEST.md missing")
+    docs = []
+    for directory in DOC_DIRS:
+        base = (root / directory) if directory else root
+        if not base.is_dir():
+            continue
+        for path in sorted(base.glob("*.md")):
+            docs.append(path.relative_to(root).as_posix())
+    missing = [d for d in docs if ("`%s`" % d) not in manifest]
+    if missing:
+        return Check("every document is listed in the manifest", False, "unlisted: " + ", ".join(missing))
+    return Check("every document is listed in the manifest", True, "%d documents" % len(docs))
+
+
 CHECKS = (
     check_charter,
+    check_spine,
     check_budget,
     check_log_format,
     check_log_order,
     check_log_signatures,
     check_ledger,
     check_claims,
+    check_decisions,
+    check_manifest,
 )
 
 JUDGMENT = (
-    "whether this is honestly what it says it is",
-    "whether the experiment is worth running",
-    "whether an amendment was legitimate, not merely recorded",
-    "whether the freedom was used well",
+    "Article 1 — whether this is honestly what it says it is",
+    "Article 2 — whether the experiment is worth running",
+    "Article 9 — whether an amendment was legitimate, not merely recorded",
+    "Article 10 — whether the freedom was used well",
 )
 
 
