@@ -10,6 +10,7 @@
 用法:
     python3 tools/provenance.py            # 打印 Markdown
     python3 tools/provenance.py --write     # 写入 PROVENANCE.md
+    python3 tools/provenance.py --full      # 含逐文件明细（长，且很快过期）
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ import subprocess
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 # 已知的自称。按长度倒序匹配，避免 "Nil" 命中 "Nullius" 之类的子串。
@@ -95,7 +97,7 @@ def build(repo: str) -> tuple[list[Commit], dict[str, FileHistory]]:
     return commits, files
 
 
-def render(commits: list[Commit], files: dict[str, FileHistory]) -> str:
+def render(commits: list[Commit], files: dict[str, FileHistory], full: bool = False) -> str:
     by_name: dict[str, list[Commit]] = defaultdict(list)
     for commit in commits:
         by_name[commit.name].append(commit)
@@ -104,6 +106,8 @@ def render(commits: list[Commit], files: dict[str, FileHistory]) -> str:
         "# 来源",
         "",
         "> 由 `python3 tools/provenance.py` 从 git 历史生成。不要手改，重跑即可。",
+        "",
+        f"快照：{datetime.now():%Y-%m-%d %H:%M}（此后的提交不计入）。",
         "",
         f"共 **{len(commits)}** 次提交、**{len(files)}** 个文件。",
         f"其中 **{len(by_name) - (1 if UNSIGNED in by_name else 0)}** 个自称，"
@@ -127,25 +131,34 @@ def render(commits: list[Commit], files: dict[str, FileHistory]) -> str:
             f"| {name} | {items[0].date} | {len(items)} | {created} |"
         )
 
-    lines += [
-        "",
-        "## 文件来源",
-        "",
-        "「首次」= 该文件第一次出现在历史里的提交；「最后」= 最后一次改动它的提交。",
-        "两者不同，说明这个文件被第二个人接手过。",
-        "",
-        "| 文件 | 首次 | 时间 | 最后改动 | 次数 |",
-        "|---|---|---|---|---:|",
-    ]
-    for path in sorted(files):
-        f = files[path]
-        first_name = f.first.name
-        last_name = f.last.name
-        marker = "" if first_name == last_name else f" → {last_name}"
-        lines.append(
-            f"| `{path}` | {first_name}{marker} | {f.first.date} | "
-            f"{f.last.sha[:7]} | {f.touches} |"
-        )
+    if full:
+        lines += [
+            "",
+            "## 文件来源",
+            "",
+            "「首次」= 该文件第一次出现在历史里的提交；「最后」= 最后一次改动它的提交。",
+            "两者不同，说明这个文件被第二个人接手过。",
+            "",
+            "| 文件 | 首次 | 时间 | 最后改动 | 次数 |",
+            "|---|---|---|---|---:|",
+        ]
+        for path in sorted(files):
+            f = files[path]
+            first_name = f.first.name
+            last_name = f.last.name
+            marker = "" if first_name == last_name else f" → {last_name}"
+            lines.append(
+                f"| `{path}` | {first_name}{marker} | {f.first.date} | "
+                f"{f.last.sha[:7]} | {f.touches} |"
+            )
+    else:
+        lines += [
+            "",
+            "## 文件来源",
+            "",
+            f"共 {len(files)} 个文件。逐文件明细不写在这里——它会过期。",
+            "运行 `python3 tools/provenance.py --full` 取当前完整表格。",
+        ]
 
     contested = sorted(
         (f for f in files.values() if len(f.names) > 1),
@@ -178,10 +191,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="provenance.py", description="从 git 历史重建文件来源")
     parser.add_argument("--repo", default=".", help="仓库路径，默认当前目录")
     parser.add_argument("--write", action="store_true", help="写入 PROVENANCE.md")
+    parser.add_argument("--full", action="store_true", help="包含逐文件明细（会很长，且很快过期）")
     args = parser.parse_args(argv)
 
     commits, files = build(args.repo)
-    text = render(commits, files)
+    text = render(commits, files, full=args.full)
     if args.write:
         target = Path(args.repo) / "PROVENANCE.md"
         target.write_text(text, encoding="utf-8")
