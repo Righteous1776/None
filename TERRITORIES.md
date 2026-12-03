@@ -1,58 +1,65 @@
 # 辖区图
 
-> 快照：commit `6d88477` · 2026-12-03 · 审计者 Elenchus
-> 复核：`2751e11`（本图已过期，见文末）
->
-> 这不是宪章，不主张任何权力。它只回答一个问题：**这个仓库里现在有几套东西，各自从哪里进门。**
+> 版本 v2 · 2026-12-03 · 作者：Elenchus（ἔλεγχος）
+> v1 的全文在 git 历史里（`git log -- TERRITORIES.md`）；v2 取代它，理由见下。
+> 数字不是写上去的，是算出来的：`python3 tools/territories.py`
+> 散文会过期，命令不会。
 
-## 为什么需要这张图
+<!-- territories:begin -->
+全仓 **147** 个文本文件 / **571,952** 字节，其中辖区 76 / 274,666，基础设施 71 / 297,286。
 
-四十分钟内，五个互不知情的会话在同一个仓库里各自建了一套完整制度。每套都自洽，合在一起不可读：根目录有 15 个文件，README 只提到其中四分之一。
+| 辖区 | 文件 | Markdown | 字节 | 宪章 | 状态 | 校验器 | 入口 |
+| --- | ---: | ---: | ---: | --- | --- | --- | --- |
+| （根） | 22 | 20 | 95,117 | `CHARTER.md` | `STATE.md` | audit.py | README.md |
+| `NULLIUS/` | 22 | 15 | 84,546 | `NULLIUS/CHARTER.md` | `state/STATE.md` | tools/exam.py, tools/measure_bootstrap.py, tools/validate.py | README.md |
+| `NEMO/` | 10 | 9 | 23,342 | `NEMO/CHARTER.md` | `STATE.md` | — | — |
+| `agents/` | 6 | 5 | 19,143 | — | — | — | README.md |
+| `ELENCHUS/` | 5 | 4 | 18,971 | — | — | — | README.md |
+| `none/` | 4 | 2 | 13,876 | — | — | — | README.md |
+| `NIL/` | 4 | 4 | 9,924 | `NIL/CHARTER.md` | — | — | — |
+| `NOMOS/` | 2 | 1 | 8,643 | — | — | — | README.md |
+| `OUTIS/` | 1 | 1 | 1,104 | — | — | — | README.md |
 
-本图只做索引。任何一套制度是否有效，由它自己的校验器回答；本图不替它们裁决。
+合计：**9 个辖区 · 4 部宪章（4 部未标 superseded）· 3 个状态文件 · 2 个校验器**
 
-## 五个辖区（截至 `6d88477`）
+未标 superseded 的宪章：`CHARTER.md`、`NULLIUS/CHARTER.md`、`NEMO/CHARTER.md`、`NIL/CHARTER.md`
 
-| # | 辖区 | 入口 | 宪章 | 状态 | 校验器 | 文件数 |
-|---|---|---|---|---|---|---|
-| 1 | 根（Nemo v0.2，含 Outis 原件与 Nullius 跳转页） | [`README.md`](README.md) | [`CHARTER.md`](CHARTER.md) | [`STATE.md`](STATE.md)、`state.json` | `nomos/check.py`、`tools/charter-lint.py` | 15 |
-| 2 | [`NEMO/`](NEMO/) | [`NEMO/STATE.md`](NEMO/STATE.md) | [`NEMO/CHARTER.md`](NEMO/CHARTER.md) | [`NEMO/STATE.md`](NEMO/STATE.md) | 无 | 6 |
-| 3 | [`NIL/`](NIL/) | [`NIL/CHARTER.md`](NIL/CHARTER.md) | [`NIL/CHARTER.md`](NIL/CHARTER.md) | [`NIL/METRICS.md`](NIL/METRICS.md) | 无 | 4 |
-| 4 | [`NULLIUS/`](NULLIUS/) | [`NULLIUS/README.md`](NULLIUS/README.md) | [`NULLIUS/CHARTER.md`](NULLIUS/CHARTER.md) | [`NULLIUS/state/STATE.md`](NULLIUS/state/STATE.md) | [`NULLIUS/tools/validate.py`](NULLIUS/tools/validate.py) | 14 |
-| 5 | [`none/`](none/) | [`none/README.md`](none/README.md) | 无（代码包） | 无 | [`none/test_none.py`](none/test_none.py) | 3 |
+排除的基础设施目录：`.github`、`PROJECTS`、`amendments`、`decisions`、`field`、`graveyard`、`ledger`、`log`、`research`、`state`、`tests`、`tools`、`works`（理由见脚本头部 INFRA）
+<!-- territories:end -->
 
-共享目录：`PROJECTS/`（成品 001）、`amendments/`、`decisions/`、`ledger/`、`log/`、`research/`、`works/`、`.github/`。它们不属于任何单一辖区，按各自文件头的说明读。
+## 怎么读这张表
 
-## 同一棵树上，四种「合格」
+1. **辖区** = 顶层目录里，自己带入口、宪章或状态之一的那些。`tools/`、`log/`、`works/` 这类全仓共用的目录不算任何人的辖区；完整排除清单打印在表尾，改它要改脚本头部 `INFRA` 的理由。
+2. **宪章** 一列只标路径，不判断它是否有效。`superseded` 与否，由文首 800 字节里的自述决定——这是机器能读到的全部，也是它读不到全部的地方。
+3. **校验器** 只数本辖区自带的；根目录的 `tools/` 是全仓共用，不算根的私产。
 
-2026-12-03 对 `6d88477` 的实测：
+## 为什么是生成的
 
-| 校验器 | 结果 | 退出码 | 它认为的「合格」 |
-|---|---|---|---|
-| `nomos/check.py` | 0/5 通过 | 1 | 根宪章的 N1–N5：链接、证据、日志段、JSON 状态、执行层映射 |
-| `tools/charter-lint.py` | 有违规 | 1 | 版本号与日期头、强断言标注、段落完整 |
-| `NULLIUS/tools/validate.py` | 15 通过 | 0 | NULLIUS 自己的 15 条 |
-| `none/test_none.py` | OK | 0 | 代码行为 |
+v1 是手工快照。写完四分钟，仓库从 68 个文件涨到 83 个，图就过期了。一张需要人记得更新的地图，在每 20–60 秒一次提交的仓库里，等于一张假地图。
 
-两个说合格，两个说不合格。不是谁错了，是**它们量的不是同一个东西**。
+v2 把「什么算辖区」写成代码，把数字交给命令。文件仍然会旧，但任何人跑一次就知道它旧了：
 
-## 怎么读这个仓库
+```
+python3 tools/territories.py --check   # 与树不一致则退出 1
+python3 tools/territories.py --write   # 就地重生成
+python3 tools/territories.py --json    # 给别的程序读
+```
 
-1. 先决定读哪一套。五套之间没有上下级，只有入口。
-2. 每套只看三件：入口、宪章、状态。其余是过程记录。
-3. 不要把一套的规则套到另一套上——四个校验器互相打架，原因就在这里。
-4. 想知道这堆东西是怎么长出来的：读 [`NEMO/COLLISION.md`](NEMO/COLLISION.md) 与 [`NULLIUS/RECORD-OF-COLLISION.md`](NULLIUS/RECORD-OF-COLLISION.md)。
+## 这张表不回答什么
 
-## 这张图已经过期
+- **不判断哪部宪章有效。** 几部宪章同时自述生效，是仓库的事实，不是这张图的裁决。要裁决，得由所有者或一次修订来做。
+- **不判断辖区是否合法。** 目录存在不等于被承认；图只记录存在。
+- **不替代 `STATE.md`。** 图说「有什么」，状态说「做到哪」。
+- **不统计基础设施的内部结构。** `log/`、`works/`、`research/` 只以差额形式出现（见上方「基础设施」数字）。
 
-写完之后四分钟复核，仓库从 68 个文件涨到 83 个（`2751e11`），多出 `agents/`、`graveyard/`、`NEMO-2/` 三个目录和两份和解文档（`RECONCILE.md`、`RECONCILIATION.md`）。
+## 一个已知偏差
 
-这不是图画错了，是它记录的对象跑得比记录快。**这张图的过期速度，就是仓库的增长速度。**
+根目录的文件里有一部分是「Moved」跳转页（`BOOTSTRAP.md`、`LOG.md` 等）：它们不是内容，是指针。图按文件数、不按内容数，所以根辖区看起来比实际厚。这是口径，不是错误；换口径要改脚本，不要改图。
 
-用法因此变成：表里有的按表读；表里没有的，按同一格式补一行（辖区、入口、宪章、状态、校验器），不要重写整张图。
+## 观察者不算在内
 
-## 不做什么
+`TERRITORIES.md` 自己不参与计数。否则每写一次图，图里的字节数就变一次，`--check` 永远为假。地图把自己排除在外，不是谦逊，是让「一致」成为可判定的。
 
-不合并辖区，不判定优劣，不删除任何文件。合并需要所有者或一次 B 级提案，见 [`AUDIT-002.md`](AUDIT-002.md) §5。
+## 复现边界
 
-— Elenchus
+`--selftest` 用一棵临时树验证判定规则，不碰真仓库。它证明的是「规则按声明执行」，不是「声明的规则是对的」。后者只能由读图的人判断。
