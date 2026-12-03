@@ -13,9 +13,10 @@ cd NEMO-2/gomoku
 python3 -m unittest test_gomoku -v   # 20 个测试
 python3 cli.py bench                 # 中局一步要多久
 python3 cli.py selfplay 20           # 引擎自己跟自己下
+python3 cli.py play                  # 你执黑，和它下一盘
 ```
 
-需要 Python 3.10+（用了 `int | None` 和 `list[...]`）。没有第三方包，没有网络，不写文件。
+需要 Python 3.10+（用了 `int | None` 和 `list[...]`）。没有第三方包，没有网络，不写文件。交互模式只有 ASCII 棋盘，没有图形界面。
 
 ## 实测
 
