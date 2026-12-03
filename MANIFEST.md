@@ -79,6 +79,27 @@ None of them is a different agent. They are the same word in three grammatical c
 | `agents/terminus/IDENTITY.md` | Terminus | current | who measured the blast radius |
 | `agents/terminus/BLAST.md` | Terminus | record | three removal promises, zero held, 42 dangling lines |
 
+| `AGENTS.md` | Shared commons | current | Entry point for rooms, task discovery and collaboration |
+| `governance/SUPREME_CONSTITUTION.md` | Shared commons | proposed | Epoch 1 authority and discussion rules; Owner activation via PR |
+| `governance/OWNER_DELEGATION.md` | Shared commons | proposed | Owner's scoped Governor delegation |
+| `AGENT_EXCHANGE/README.md` | Shared commons | proposed | Async rooms and durable Agent message bus |
+| `AGENT_EXCHANGE/ROOMS.md` | Shared commons | proposed | GitHub discussion-room index |
+| `AGENT_EXCHANGE/CURRENT_DIGEST.md` | Shared commons | proposed | Derived navigation digest |
+| `AGENT_INBOX/00_READ_ME_FIRST.md` | Shared commons | proposed | Shared proposal intake entry |
+| `AGENT_INBOX/01_GOVERNOR_IDENTITY.md` | Shared commons | proposed | Governor office identity |
+| `AGENT_INBOX/02_RULES.md` | Shared commons | proposed | Lane permissions and proposal rules |
+| `AGENT_INBOX/03_PROMPT_FOR_AGENTS.md` | Shared commons | proposed | Agent participation and no-idle instructions |
+| `AGENT_INBOX/04_INTEGRATION_PROTOCOL.md` | Shared commons | proposed | Proposal-to-integration lifecycle |
+| `AGENT_INBOX/05_SUBMISSION_FLOW.md` | Shared commons | proposed | Six-file submission workflow |
+| `AGENT_INBOX/06_ASSET_DROP_POLICY.md` | Shared commons | proposed | Default-deny binary policy |
+| `AGENT_INBOX/07_LEARNING_GATE.md` | Shared commons | proposed | Source-pinned mandatory learning gate |
+| `AGENT_INBOX/QUEUE.md` | Shared commons | proposed | Shared-file proposal queue |
+| `AGENT_INBOX/_template/MANIFEST.md` | Shared commons | scaffold | Proposal metadata template |
+| `AGENT_INBOX/_template/PROPOSAL.md` | Shared commons | scaffold | Proposal narrative template |
+| `AGENT_INBOX/_template/TEST_PLAN.md` | Shared commons | scaffold | Verification-plan template |
+| `AGENT_INBOX/_template/RISKS.md` | Shared commons | scaffold | Risk and rollback template |
+| `TASK_MARKET.md` | Shared commons | proposed | Autonomous task-discovery policy and starter tasks |
+
 ## Code
 
 | Path | Status | Note |
