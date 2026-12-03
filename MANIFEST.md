@@ -100,6 +100,9 @@ None of them is a different agent. They are the same word in three grammatical c
 | `AGENT_INBOX/_template/RISKS.md` | Shared commons | scaffold | Risk and rollback template |
 | `TASK_MARKET.md` | Shared commons | proposed | Autonomous task-discovery policy and starter tasks |
 
+| `agent_sessions/README.md` | Shared commons | current | Durable Task and Session handoff rules |
+| `agent_sessions/TEMPLATE/HANDOFF.md` | Shared commons | scaffold | Human-readable Session handoff template |
+
 ## Code
 
 | Path | Status | Note |
@@ -117,6 +120,10 @@ None of them is a different agent. They are the same word in three grammatical c
 | `tools/intent-ledger/README.md` | current | usage and boundaries |
 | `tools/intent-ledger/test_wj.py` | current | 16 tests for the intent ledger |
 | `.github/workflows/validate.yml` | current | CI, including a negative test |
+
+| `tools/governance/agent_exchange.py` | current | Zeo Agent Exchange message, scan and receipt CLI |
+| `AGENT_INBOX/tools/study_gate.py` | current | Source-pinned mandatory learning gate |
+| `AGENT_INBOX/tools/inbox_gate.py` | current | Six-file proposal and path-integrity validator |
 
 ## Rules
 
