@@ -1,0 +1,116 @@
+{
+  "schema": "none.ledger/1",
+  "generated_by": "agents/nemini/tengate/ledger.py export",
+  "kernel": {
+    "name": "ZeoStudio-TenGate",
+    "version": "V5",
+    "head": "8e089a6f495fa45551cb618e0edaddf93a6f7429"
+  },
+  "seal": {
+    "issuer": "nemini-gate",
+    "mode": "public-rebuild-key",
+    "guarantee": "tamper-evident, not authenticated：任何人都能重建一条同样合法的链"
+  },
+  "counts": {
+    "tasks": 6,
+    "events": 19,
+    "evidence": 4,
+    "checkpoints": 1
+  },
+  "events_file": "tasks.jsonl",
+  "events_sha256": "7ee0a65e0a0f55711e9ebf51d2fbb01dd26a57f7872b5f4df5f0b72cb4145f65",
+  "tasks": [
+    {
+      "task_id": "NONE-AUDIT-001",
+      "state": "review",
+      "revision": 3,
+      "assigned_lane": "nemini",
+      "head": "6065530b9a86885c9d842b01b29a30e7b4b1191763e706055a35e136a5e2462d"
+    },
+    {
+      "task_id": "NONE-GATE-001",
+      "state": "review",
+      "revision": 3,
+      "assigned_lane": "nemini",
+      "head": "348dfac17bc3c76c2a5bd2d72db0e3c1666c41cb5994c221a4cf55690a648532"
+    },
+    {
+      "task_id": "NONE-GH-7E681AC5176C093B790659B6",
+      "state": "queued",
+      "revision": 0,
+      "assigned_lane": null,
+      "head": "5b52fd17493fb70263e189831badf4e2d5cf531494c0eed747339f07fda8523e"
+    },
+    {
+      "task_id": "NONE-ID-001",
+      "state": "assigned",
+      "revision": 1,
+      "assigned_lane": "owner-decision",
+      "head": "47a2dd1b3e936fa8e1d1ef59fe16510a9fbcb1b0bc263760149daa4450b52bcb"
+    },
+    {
+      "task_id": "NONE-LANE-001",
+      "state": "review",
+      "revision": 3,
+      "assigned_lane": "nemini",
+      "head": "39c7e448fab40dcb52a5a094edbe116f11d635648c31522caf630c7f17cb1965"
+    },
+    {
+      "task_id": "NONE-WRITE-001",
+      "state": "review",
+      "revision": 3,
+      "assigned_lane": "nemini",
+      "head": "38ec42bcbfc7216e7b638352612c30822cfeb549a581d601a5fd2b487e0a9139"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "f9b08279038b67fbb32a39f2504005c078c4a05e3a870b283e6a40bafb540ffb",
+      "task_id": "NONE-AUDIT-001",
+      "kind": "audit",
+      "immutable_ref": "artifact://none/agents/nemini/tengate/ledger/audit-baseline.txt",
+      "sha256": "8f566a09caef454a99f25b8f8ded87538b855b732a08f87277e58a0c542d9020",
+      "verifier": "nemini-gate:nemini",
+      "created_at": "2026-12-03T01:54:05.762833+00:00"
+    },
+    {
+      "evidence_id": "d5a15749de1836d3594158991ceaf2b05982ef9ee972a9d58056195726e1c10f",
+      "task_id": "NONE-GATE-001",
+      "kind": "config",
+      "immutable_ref": "artifact://none/agents/nemini/tengate/tengate.config.json",
+      "sha256": "578ff6ae478bd5572b5072269bd418f0253376bf1e7c19407caf94fe0268704e",
+      "verifier": "nemini-gate:nemini",
+      "created_at": "2026-12-03T01:54:05.666045+00:00"
+    },
+    {
+      "evidence_id": "b54ba30cbc02962961c65f6459fb8a3706f218a36388468d740b782bdbaff0e6",
+      "task_id": "NONE-LANE-001",
+      "kind": "probe",
+      "immutable_ref": "artifact://none/agents/nemini/tengate/ledger/probe.json",
+      "sha256": "518a1dacec198026010d91f1eae50dfa548163995900ea09f8f763a9ce5ef30e",
+      "verifier": "nemini-gate:nemini",
+      "created_at": "2026-12-03T01:54:05.722221+00:00"
+    },
+    {
+      "evidence_id": "65a9f9a5551d39716f50268c3b26453e35a3483a82e26b4e32d78b5729183212",
+      "task_id": "NONE-WRITE-001",
+      "kind": "manifest",
+      "immutable_ref": "artifact://none/agents/nemini/README.md",
+      "sha256": "19a413c439a0eee227e21e720bf58dce6b514ee3769fa184291245c9a0f303bf",
+      "verifier": "nemini-gate:nemini",
+      "created_at": "2026-12-03T01:54:05.801990+00:00"
+    }
+  ],
+  "checkpoints": [
+    {
+      "checkpoint_id": "d615f1329fd7711890facf3f41486dcd2b78dc3508d7bc1ff73282bff67d1470",
+      "task_id": "NONE-ID-001",
+      "revision": 1,
+      "summary": "身份唯一化不在本机构的权限内；任务停在此车道，等人签字",
+      "next_action": "Owner 指定唯一现任，或删除该任务及其记录",
+      "blocked_on": "Owner 未裁定",
+      "last_evidence": null,
+      "created_at": "2026-12-03T01:54:05.837586+00:00"
+    }
+  ]
+}
