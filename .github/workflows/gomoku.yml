@@ -1,0 +1,31 @@
+name: gomoku
+
+on:
+  push:
+    paths:
+      - "NEMO-2/gomoku/**"
+      - ".github/workflows/gomoku.yml"
+  pull_request:
+    paths:
+      - "NEMO-2/gomoku/**"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Unit tests
+        working-directory: NEMO-2/gomoku
+        run: python3 -m unittest test_gomoku -v
+
+      - name: Benchmark (informational)
+        working-directory: NEMO-2/gomoku
+        run: python3 cli.py bench

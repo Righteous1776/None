@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 
 from board import BLACK, EMPTY, WHITE, Board
-from engine import FIVE, OPEN_FOUR, OPEN_THREE, best_move, point_score
+from engine import BROKEN_THREE, FIVE, FOUR, OPEN_FOUR, OPEN_THREE, best_move, point_score
 
 
 def place(board: Board, coords, color):
@@ -90,6 +90,28 @@ class TestPatterns(unittest.TestCase):
         b = Board()
         place(b, [(7, 5), (7, 6), (7, 7), (7, 8)], BLACK)
         self.assertGreaterEqual(point_score(b, 7, 9, BLACK), FIVE)
+
+    def test_broken_four_is_recognized(self):
+        b = Board()
+        place(b, [(7, 5), (7, 6), (7, 7), (7, 9)], BLACK)
+        broken_four = point_score(b, 7, 10, BLACK)   # XXX.X + 新子 = XX.XX
+        self.assertGreaterEqual(broken_four, FOUR)
+        self.assertLess(broken_four, OPEN_FOUR)
+
+    def test_broken_three_is_recognized(self):
+        b = Board()
+        place(b, [(7, 5), (7, 7)], BLACK)
+        broken_three = point_score(b, 7, 8, BLACK)   # .X.XX. -> 填 6 成活四
+        self.assertGreaterEqual(broken_three, BROKEN_THREE)
+        self.assertLess(broken_three, OPEN_THREE)
+
+    def test_broken_three_weaker_than_open_three(self):
+        b = Board()
+        place(b, [(7, 5), (7, 7)], BLACK)
+        broken = point_score(b, 7, 8, BLACK)
+        place(b, [(7, 9)], BLACK)
+        open_three = point_score(b, 7, 8, BLACK)     # .XXX. 两端皆空
+        self.assertGreater(open_three, broken)
 
     def test_blocked_four_is_worth_less(self):
         b = Board()

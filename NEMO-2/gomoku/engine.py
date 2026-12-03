@@ -3,14 +3,15 @@
 它不追求强度。它追求三件事：无依赖、可读、每一步都能被测试解释。
 
 已知的简化（写在代码里，不写在脚注里）：
-  - 只认连续棋形，不认跳三（X.XX）与跳四（XX.X）。这会让它在复杂局面下变弱。
+  - 棋形用「落点 ±4 格的九格窗口」做字符串匹配，只认单缺口（.XXX.、.X.XX.、XX.XX）。
+    双缺口、长连、以及需要两步才成立的双威胁，都不在表里。
   - 深度默认 4，宽度默认 8。它算不清超过 4 步的交换。
   - 没有禁手规则。先连成五者胜。
 """
 
 from __future__ import annotations
 
-from board import BLACK, EMPTY, WHITE, Board, other
+from board import EMPTY, Board, other
 
 MATE = 1_000_000_000
 
@@ -24,42 +25,60 @@ TWO = 60
 ONE = 5
 
 
-def _shape(board: Board, r: int, c: int, dr: int, dc: int, color: int) -> tuple[int, int]:
-    """假设 (r, c) 落 color，返回（连子数, 开放端数）。"""
-    total = 1
-    open_ends = 2
-    for sign in (1, -1):
-        rr, cc = r + dr * sign, c + dc * sign
-        while board.in_bounds(rr, cc) and board.get(rr, cc) == color:
-            total += 1
-            rr += dr * sign
-            cc += dc * sign
-        if not board.in_bounds(rr, cc) or board.get(rr, cc) != EMPTY:
-            open_ends -= 1
-    return total, open_ends
+BROKEN_THREE = 12_000
+
+# 以落点为中心、左右各 4 格的窗口。X = 己方，O = 对手或边界，. = 空。
+# 表按分值从高到低排列，取窗口内命中的最高分。
+PATTERNS: tuple[tuple[str, int], ...] = (
+    ("XXXXX", FIVE),
+    (".XXXX.", OPEN_FOUR),
+    ("XXXX.", FOUR),
+    (".XXXX", FOUR),
+    ("XXX.X", FOUR),
+    ("X.XXX", FOUR),
+    ("XX.XX", FOUR),
+    (".XXX.", OPEN_THREE),
+    (".XX.X.", BROKEN_THREE),
+    (".X.XX.", BROKEN_THREE),
+    ("XXX", THREE),
+    (".XX.", OPEN_TWO),
+    ("XX", TWO),
+    ("X.X", TWO),
+    ("X", ONE),
+)
 
 
-def _shape_score(total: int, open_ends: int) -> int:
-    if total >= 5:
-        return FIVE
-    if total == 4:
-        return {2: OPEN_FOUR, 1: FOUR}.get(open_ends, 0)
-    if total == 3:
-        return {2: OPEN_THREE, 1: THREE}.get(open_ends, 0)
-    if total == 2:
-        return {2: OPEN_TWO, 1: TWO}.get(open_ends, 0)
-    if total == 1:
-        return {2: ONE, 1: ONE}.get(open_ends, 0)
-    return 0
+def _window(board: Board, r: int, c: int, dr: int, dc: int, color: int) -> str:
+    """把经过 (r, c) 的九格线写成字符串，落点记为 X。"""
+    chars = []
+    for k in range(-4, 5):
+        if k == 0:
+            chars.append("X")
+            continue
+        rr, cc = r + dr * k, c + dc * k
+        if not board.in_bounds(rr, cc):
+            chars.append("O")
+        else:
+            v = board.get(rr, cc)
+            chars.append("X" if v == color else ("O" if v == other(color) else "."))
+    return "".join(chars)
+
+
+def _line_score(board: Board, r: int, c: int, dr: int, dc: int, color: int) -> int:
+    window = _window(board, r, c, dr, dc, color)
+    best = 0
+    for pattern, value in PATTERNS:
+        if pattern in window and value > best:
+            best = value
+    return best
 
 
 def point_score(board: Board, r: int, c: int, color: int) -> int:
     """在空点 (r, c) 落 color 的形状价值。不改变棋盘。"""
     if not board.in_bounds(r, c) or board.get(r, c) != EMPTY:
         return 0
-    total = 0
-    for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
-        total += _shape_score(*_shape(board, r, c, dr, dc, color))
+    total = sum(_line_score(board, r, c, dr, dc, color)
+                for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)))
     # 中心倾向只值 1 分，纯为了同分时的稳定排序
     center = board.size // 2
     total += max(0, 7 - abs(r - center) - abs(c - center))
