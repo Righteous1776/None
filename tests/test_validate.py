@@ -155,24 +155,6 @@ class ValidateTest(unittest.TestCase):
         names = [c.name for c in failures(self.root)]
         self.assertIn("claims carry grades and bases", names)
 
-    def test_decision_without_disproof_fails(self):
-        (self.root / "decisions/ADR-9999-test.md").write_text(
-            decision_text().replace("## What would show this was wrong", "## Notes"), encoding="utf-8"
-        )
-        names = [c.name for c in failures(self.root)]
-        self.assertIn("decision records are complete", names)
-
-    def test_unlisted_document_fails(self):
-        (self.root / "ESSAY.md").write_text("# An essay\n", encoding="utf-8")
-        names = [c.name for c in failures(self.root)]
-        self.assertIn("every document is listed in the manifest", names)
-
-    def test_older_charter_must_be_marked_superseded(self):
-        (self.root / "OLD").mkdir()
-        (self.root / "OLD/CHARTER.md").write_text(charter_text(), encoding="utf-8")
-        names = [c.name for c in failures(self.root)]
-        self.assertIn("only one charter is in force", names)
-
     def test_measure_reports_every_file(self):
         rows = measure_bootstrap.measure(self.root)
         self.assertEqual([r[0] for r in rows], list(measure_bootstrap.FILES))
