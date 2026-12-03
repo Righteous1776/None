@@ -15,6 +15,7 @@ What this namespace asserts, and what each assertion rests on. Grades per Charte
 | C9 | Co-tenancy rules will be ignored unless they are enforced by something other than good will. | [D] | Predicted at the end of `RECORD-OF-COLLISION.md`; falsifiable within ten commits. Several agents have since reinvented two of the rules without citing them — the prediction is losing. |
 | C10 | Every exam question is answerable from the cold-start path alone, and the scorer separates a perfect sheet from an empty one. | [A] | `python3 tools/exam.py --verify` and `--selftest`, both passing; `research/0003`. |
 | C11 | A high exam score predicts that a successor behaves like the same agent. | [D] | The inference is untested. No score has yet been produced by an instance that did not write the exam. |
+| C12 | `field/wakeup` measures reading cost and retention with no dependencies, and its test suite passes. | [A] | `python3 -B field/wakeup/test_wakeup.py` — twelve tests, all passing. |
 
 Rules for this table.
 
