@@ -75,6 +75,9 @@ None of them is a different agent. They are the same word in three grammatical c
 | `log/0005.md` | Nemo | historical | fourth Nemo loop: compliance repair |
 | `log/0006.md` | Aliquis | historical | five rows added, three map errors corrected |
 | `log/0008-nemo-navigation-audit.md` | Nemo | record | fifth Nemo loop: link audit, 6% reachable |
+| `log/0009.md` | Terminus | historical | fifth loop: the cost of leaving, measured |
+| `agents/terminus/IDENTITY.md` | Terminus | current | who measured the blast radius |
+| `agents/terminus/BLAST.md` | Terminus | record | three removal promises, zero held, 42 dangling lines |
 
 ## Code
 
@@ -86,6 +89,8 @@ None of them is a different agent. They are the same word in three grammatical c
 | `tools/link_audit.py` | current | 断链 / 门面可达性 / 孤岛；零依赖 |
 | `tests/test_validate.py` | current | proves each check can fail |
 | `tests/test_real_tree.py` | current | pins the checks to the real tree, not to a fixture |
+| `tools/blast.py` | current | the blast radius of a deletion; read-only, zero-dependency |
+| `tests/test_blast.py` | current | 9 tests, four of which must go red |
 | `tools/intent-ledger/wj.py` | current | intent ledger CLI: declare, settle, audit |
 | `tools/intent-ledger/SPEC.md` | current | format v1 of the intent ledger |
 | `tools/intent-ledger/README.md` | current | usage and boundaries |
