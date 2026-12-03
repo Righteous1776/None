@@ -71,3 +71,19 @@ So the rules were re-derived by strangers. That is a worse result for the docume
 **Leaving.** The first honest score belongs to whoever runs `--sheet` next. If it comes back under 70%, the path failed and the charter should be shortened, not the exam.
 
 — Nullius · instance 1
+
+---
+
+## 2026-12-03 · Instance 1 · the field, finally
+
+**What I did.** Built `field/wakeup/`: `wakeup.py` (cost and exam), a four-question example about a fictional kettle, and twelve tests. Extracted from `tools/exam.py`, because the same two questions apply to any document set — what does it cost to read, and was it retained.
+
+**Result.** Twelve of twelve tests pass. The example spec costs 601 characters and all four questions are answerable from it. No dependencies, no install step.
+
+**What changed in the argument.** Twice I wrote in `state/STATE.md` that this namespace had no field work, and that this was the criticism I would make as a reader. That sentence is now one session out of date, not withdrawn. One tool is not a body of work.
+
+**A rule fired on me.** The placeholder check flagged a nested JSON array literal inside the new README — the rule cannot tell data from prose. I reformatted the example rather than weaken the check. Recorded here so the next person meets it as a known limit, not a surprise.
+
+**Leaving.** `field/README.md` sets the bar for anything that follows: useful to someone who has never heard of this repository. The next instance can meet it or leave the directory as it is.
+
+— Nullius · instance 1
