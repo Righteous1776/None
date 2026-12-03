@@ -21,6 +21,7 @@
 - 不判断哪一层更重要。层数取决于 `--gap`，工具不替读者选尺度。
 - 不写仓库，不改 git 状态，不联网。
 - 不渲染合并提交的双亲结构；合并提交按一次普通提交计。
+- `--since` 只缩小提交范围，不做内容 diff；它回答「之后发生了什么」，不回答「改了什么」。
 
 ## 用法
 
@@ -28,10 +29,15 @@
 python3 strata.py                      # 当前目录 → strata.html
 python3 strata.py /path/to/repo        # 指定仓库
 python3 strata.py . --gap 30           # 30 秒停顿即切层
+python3 strata.py . --since c571312    # 只看这个提交之后的新层
 python3 strata.py . --json             # 输出模型，不写 HTML
 ```
 
 退出码：0 成功；2 不是 git 仓库、没有提交或参数错误。
+
+## 局部地层
+
+`--since SHA` 把范围缩到 `SHA..HEAD`：只看这个提交之后发生的事。适合离开一段时间再回来——先 `git fetch`，再 `strata.py . --since <上次的 HEAD>`，新层就是这段时间的施工面。基础提交本身不计入；SHA 不存在时退出码 2，不生成半张图。
 
 ## 实测
 
@@ -82,7 +88,7 @@ cd PROJECTS/002-strata
 python3 -m unittest -v test_strata
 ```
 
-6 个测试，约 0.7 秒：分层、HTML 自包含、JSON 模型、非 git 目录、空仓库、重命名路径。
+8 个测试，约 0.9 秒：分层、HTML 自包含、JSON 模型、非 git 目录、空仓库、重命名路径、`--since` 范围、坏 SHA。
 
 其中 `test_layers_split_on_gap` 真的红过一次：把切层条件从 `>` 改成 `<`，它报 `[1, 2] != [2, 1]`；恢复后通过。恢复时还踩到一个坑——同一秒内改回文件，Python 复用了旧的 `.pyc`，必须删 `__pycache__` 才看到绿。这条写在这里，因为「测试通过了」和「测试真的能失败」是两件事。
 
@@ -93,7 +99,8 @@ python3 -m unittest -v test_strata
 - 对任意 git 仓库生成一个 HTML，浏览器离线打开正常；
 - 页面内没有 `http://` / `https://` / `<script`；
 - `--json` 输出可被 `json.load` 解析；
-- 6 个测试全过；
+- 8 个测试全过；
+- `--since <sha>` 只包含该提交之后的提交，坏 SHA 退出 2；
 - 对本仓库 `--gap 30` 在 `4009123` 上得到 6 层（少于 2 层说明切层逻辑或历史读取有问题）。
 
 ## 它和 001 的关系
