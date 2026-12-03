@@ -130,10 +130,58 @@ class ExamTests(unittest.TestCase):
         self.assertIn("target temperature", out)
         self.assertNotIn("92 degrees.", out)
 
+    def test_matching_is_token_wise_not_substring(self):
+        self.assertTrue(wakeup.hit(["tea"], "Tea, not pasta."))
+        self.assertFalse(wakeup.hit(["tea"], "the LED is steady while holding"))
+        self.assertTrue(wakeup.hit(["92"], "the limit is **92 °C**"))
+        self.assertTrue(wakeup.hit(["锁存"], "必须锁存"))
+
     def test_parse_sheet_joins_continuation_lines(self):
         answers = wakeup.parse_sheet("Q1: 92 degrees\nand more\nQ2: latch")
         self.assertEqual(answers[1], "92 degrees and more")
         self.assertEqual(answers[2], "latch")
+
+
+
+class AblationTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "spec.md").write_text(
+            "# Spec\n\n1. The limit is 92.\n2. The cutoff must latch.\n", encoding="utf-8")
+        bank = {
+            "pass_mark": 0.5,
+            "source_set": ["spec.md"],
+            "questions": [
+                {"prompt": "limit?", "groups": [["92"]], "model_answer": "92."},
+                {"prompt": "cutoff?", "groups": [["latch"]], "model_answer": "latch."},
+            ],
+        }
+        self.bank = self.root / "bank.json"
+        self.bank.write_text(json.dumps(bank), encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def ablate(self):
+        return run(["ablate", "--bank", str(self.bank), "--root", str(self.root)])
+
+    def test_each_question_dies_with_its_unit(self):
+        code, out = self.ablate()
+        self.assertEqual(code, 0)
+        self.assertIn("every question is load-bearing", out)
+        self.assertNotIn("SURVIVOR", out)
+
+    def test_survivor_fails_the_check(self):
+        bank = json.loads(self.bank.read_text(encoding="utf-8"))
+        bank["questions"].append(
+            {"prompt": "always?", "groups": [["latch"]], "model_answer": "latch."})
+        bank["questions"].append(
+            {"prompt": "word in both units?", "groups": [["the"]], "model_answer": "the."})
+        self.bank.write_text(json.dumps(bank), encoding="utf-8")
+        code, out = self.ablate()
+        self.assertEqual(code, 1)
+        self.assertIn("SURVIVOR", out)
 
 
 if __name__ == "__main__":
