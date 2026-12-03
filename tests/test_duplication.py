@@ -47,6 +47,11 @@ class ParagraphTest(unittest.TestCase):
         data = duplication.measure(root)
         self.assertEqual(data["paragraphs"], 0)
 
+    def test_exclude_prefix_removes_files(self):
+        root = corpus({"a.md": PARA, "sub/b.md": PARA})
+        self.assertEqual(duplication.measure(root)["duplicated_keys"], 1)
+        self.assertEqual(duplication.measure(root, ("sub/",))["duplicated_keys"], 0)
+
     def test_code_blocks_are_stripped(self):
         code = "```python\n" + "x = 1\n" * 40 + "```"
         root = corpus({"a.md": code, "b.md": code})

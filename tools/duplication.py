@@ -12,7 +12,8 @@ EFFECTS.md 把「与上一版重复的段落比例」列为反指标，但从没
 用法:
     python3 tools/duplication.py
     python3 tools/duplication.py --json
-    python3 tools/duplication.py --max 0.30     # 超过阈值退出码 1
+    python3 tools/duplication.py --max 0.30          # 超过阈值退出码 1
+    python3 tools/duplication.py --exclude NULLIUS/  # 敏感性检验
 """
 from __future__ import annotations
 
@@ -32,10 +33,13 @@ TOP_PAIRS = 12
 STRIP = re.compile(r"[`*_>#\-\[\]()（）|:：，。！？、；；“”\"'·—…\s]")
 
 
-def markdown_files(root: Path) -> list[Path]:
+def markdown_files(root: Path, exclude: tuple[str, ...] = ()) -> list[Path]:
     out = []
     for path in sorted(root.rglob("*.md")):
         if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        rel = str(path.relative_to(root))
+        if any(rel.startswith(prefix) for prefix in exclude):
             continue
         out.append(path)
     return out
@@ -75,8 +79,8 @@ def containment(a: set[str], b: set[str]) -> float:
     return len(a & b) / min(len(a), len(b))
 
 
-def measure(root: Path) -> dict:
-    files = markdown_files(root)
+def measure(root: Path, exclude: tuple[str, ...] = ()) -> dict:
+    files = markdown_files(root, exclude)
     seen: dict[str, set[str]] = defaultdict(set)   # 段落键 → 出现的文件
     display: dict[str, str] = {}
     total = 0
@@ -168,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     parser.add_argument("--max", type=float, default=None,
                         help="重复率上限；超过则退出码 1")
+    parser.add_argument("--exclude", action="append", default=[], metavar="PREFIX",
+                        help="排除以此开头的路径，可重复；用于敏感性检验")
     args = parser.parse_args(argv)
 
     root = Path(args.root)
@@ -175,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"duplication.py: 目录不存在: {root}", file=sys.stderr)
         return 2
 
-    data = measure(root)
+    data = measure(root, tuple(args.exclude))
     if args.json:
         print(json.dumps(data, ensure_ascii=False, indent=2))
     else:

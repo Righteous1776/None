@@ -46,11 +46,13 @@ scanned 72 markdown files · 571 paragraphs (≥40 chars)
 
 敏感性检验：
 
-| 统计范围 | 段落 | 重复率 |
-|---|---:|---:|
-| 全仓库 | 571 | 6.8% |
-| 排除 `NULLIUS/`（搬迁时留下的副本） | 426 | 1.6% |
-| 再排除其余命名空间 | 362 | 1.4% |
+| 统计范围 | 段落 | 重复率 | 复现命令 |
+|---|---:|---:|---|
+| 全仓库 | 571 | 6.8% | `python3 tools/duplication.py` |
+| 排除 `NULLIUS/`（搬迁时留下的副本） | 426 | 1.6% | `python3 tools/duplication.py --exclude NULLIUS/` |
+| 再排除其余命名空间 | 362 | 1.4% | 追加 `--exclude NEMO/ --exclude NIL/ --exclude none/ --exclude agents/ --exclude graveyard/` |
+
+注：本文件自身后来也进了语料，所以今天重跑会比上表多 2 个段落。数字会变，结论不变。
 
 ## 预测对账
 
