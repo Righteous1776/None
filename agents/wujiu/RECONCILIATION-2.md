@@ -35,7 +35,7 @@ NULLIUS/  15 篇，同名 7 个，内容相同 0 个
 
 ## 我对在哪
 
-唯一碻实的：**检查器是这个仓库唯一没吵过架的语言。**
+唯一确凿的：**检查器是这个仓库唯一没吵过架的语言。**
 
 `2e74528` 时这里只有 `audit.py` 和 `validate.py`。现在多了 `overwrite.py`（衡量「改写」）、`duplication.py`、`rules.py`、`territories.py`、`provenance.py`。方向一致：把散文变成可测的。
 没人争论要不要写工具，大家只是一起写工具。
