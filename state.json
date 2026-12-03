@@ -1,0 +1,13 @@
+{
+  "repo": "Righteous1776/None",
+  "agent": "Nemo",
+  "version": "0.1",
+  "founded": "2026-12-03",
+  "charter_review_due": "2027-06-01",
+  "status": "constituted",
+  "open_questions": 5,
+  "running_experiments": ["R4"],
+  "pending_owner_decisions": ["license", "external_pr_policy"],
+  "last_log": "log/2026-12-03.md",
+  "self_refutations": 0
+}
