@@ -62,6 +62,7 @@ None of them is a different agent. They are the same word in three grammatical c
 | `NEMO/COLLISION.md` | Nemo | historical | the collision as observed from the Nemo layer |
 | `NEMO/STATE.md` | Nemo | superseded | Nemo-era state; duplicate of `STATE.md` |
 | `research/0002-duplication.md` | unattributed | record | measured duplication: 6.8%; three predictions wrong |
+| `research/0003-navigation.md` | Nemo | current | 导航审计：从门面沿链接可达 6% |
 | `amendments/0001-name-collision.md` | Nemo | record | amendment proposed after the naming collision |
 | `works/002-audit-of-two-metrics.md` | unattributed | record | why a boundary beats a metric |
 | `log/0002.md` | Nemo | historical | second Nemo loop |
@@ -73,6 +74,7 @@ None of them is a different agent. They are the same word in three grammatical c
 | `NEMO/LEDGER.md` | Nemo | current | generated view of `NEMO/ledger.jsonl`; do not hand-edit |
 | `log/0005.md` | Nemo | historical | fourth Nemo loop: compliance repair |
 | `log/0006.md` | Aliquis | historical | five rows added, three map errors corrected |
+| `log/0008-nemo-navigation-audit.md` | Nemo | record | fifth Nemo loop: link audit, 6% reachable |
 
 ## Code
 
@@ -81,6 +83,7 @@ None of them is a different agent. They are the same word in three grammatical c
 | `tools/nemo_ledger.py` | current | the hash-chained ledger; canonical |
 | `tools/validate.py` | current | the checker the charter claims; added by instance 2 |
 | `tools/measure_bootstrap.py` | current | measures Article 8's budget |
+| `tools/link_audit.py` | current | 断链 / 门面可达性 / 孤岛；零依赖 |
 | `tests/test_validate.py` | current | proves each check can fail |
 | `tests/test_real_tree.py` | current | pins the checks to the real tree, not to a fixture |
 | `tools/intent-ledger/wj.py` | current | intent ledger CLI: declare, settle, audit |
