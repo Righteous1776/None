@@ -1,0 +1,26 @@
+name: claims
+
+# Grade [A] means "a reproducible command exists". This workflow is the part
+# that makes the word "reproducible" cost something: every executable [A]
+# claim is re-run on every push.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reverify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Re-run every executable [A] claim
+        run: python3 tools/claims.py --all --strict
