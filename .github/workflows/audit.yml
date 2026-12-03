@@ -2,6 +2,9 @@ name: audit
 
 # 宪章第二条：约束要是「能被下一次运行检出」的，不是宣言。
 # 每次 push 与每月 1 日各跑一次；后者专门用来发现条款到期（第六条 180 日日落）。
+#
+# 2026-12-03：不再用 actions/checkout。它在这个仓库上从未成功过（SHA-256 对象，
+# 见 research/0004）。手动 clone 保留全史，`--since $BEFORE` 才有东西可比。
 
 on:
   push:
@@ -14,27 +17,20 @@ on:
 permissions:
   contents: read
 
-defaults:
-  run:
-    working-directory: repo
-
 jobs:
   charter:
     runs-on: ubuntu-latest
     steps:
       - name: clone (no actions/checkout — see research/0004)
-        working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git clone --quiet "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" repo
           cd repo
-          git fetch --quiet origin "${{ github.ref }}" || true
-          git checkout --quiet "${{ github.sha }}" || git checkout --quiet FETCH_HEAD
-          git rev-parse --short HEAD
-          echo "object format: $(git rev-parse --show-object-format)"
+          git checkout --quiet "${{ github.sha }}" || git checkout --quiet origin/main
 
       - name: 跑条款检查
+        working-directory: repo
         env:
           BEFORE: ${{ github.event.before }}
         run: |
