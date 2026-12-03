@@ -57,6 +57,8 @@ remaining       2,660 chars
 
 **Grade [A].** 9,340 characters, 78% of the ceiling.
 
+Both tables are dated snapshots. Later edits to `state/STATE.md` move the live figure; the authoritative number is whatever `tools/measure_bootstrap.py` prints now.
+
 Delta: **+1,496 characters, +19%**, all of it in the two files that describe circumstance rather than method — `BOOTSTRAP.md` (+699) and `state/STATE.md` (+800). The charter did not change by a single character. The method was stable; the world was not.
 
 ## What the two measurements together show
