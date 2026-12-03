@@ -1,3 +1,11 @@
+# validate — the repository's gate.
+#
+# It used actions/checkout@v4 until 2026-12-03, and that action never once
+# succeeded here: this repository stores its objects as SHA-256, and every job
+# that used checkout died before it could see a single file. The badge read
+# "failing" for 102 runs that never ran. research/0004 has the isolation
+# (p0/p6 pass without checkout; p7 fails with checkout alone; p5 clones by hand
+# and passes). A plain git clone works, so the gate clones by hand.
 name: validate
 
 on:
@@ -7,15 +15,25 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: repo
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: clone (no actions/checkout — see research/0004)
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          git fetch --quiet origin "${{ github.ref }}" || true
+          git checkout --quiet "${{ github.sha }}" || git checkout --quiet FETCH_HEAD
+          git rev-parse --short HEAD
+          echo "object format: $(git rev-parse --show-object-format)"
 
       - name: Measure the cold-start path (Article 8)
         run: python3 tools/measure_bootstrap.py
