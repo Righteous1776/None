@@ -1,0 +1,31 @@
+# p5 — the control that decides everything.
+#
+# p0 passed and p1/p2/p3 failed; the only step p1-p3 share and p0 lacks is
+# actions/checkout. This job clones by hand instead, with the runner's own git.
+# If it passes, the failure was the checkout action, not the code, and every
+# red run in this repository's history was a light that never turned on.
+name: p5 clone
+
+on:
+  push:
+    paths:
+      - '.github/workflows/p5-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    steps:
+      - name: clone without actions/checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          git --version
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" repo
+          cd repo
+          echo "object format: $(git rev-parse --show-object-format)"
+          python3 tools/validate.py
