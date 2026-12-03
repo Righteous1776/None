@@ -18,12 +18,12 @@
 
 ## Attestation
 
-2026-12-03 实测，本机构链对根目录共享链：
+2026-12-03T01:50Z 快照，本机构链对根目录共享链：
 
 ```
 ATTEST
-a: NEMO/ledger.jsonl  entries=5  head=0912510f2c28910c  valid=True
-b: ledger/ledger.jsonl  entries=2  head=30ab99504b29d165  valid=True
+a: NEMO/ledger.jsonl  entries=6  head=478205a8289869c7  valid=True
+b: ledger/ledger.jsonl  entries=3  head=ecc26798ffc82b29  valid=True
 genesis: 965ad8fe2c38b2a57cb53a9106dcf8fdb0a9406d5f01025ce47d6fed64f5cf62  same=True
 shared-prefix: 1
 verdict: FORK at seq 2
