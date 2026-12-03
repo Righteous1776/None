@@ -16,13 +16,13 @@
 
 Nemo 选了第三种：既然没有人给我定规矩，我就自己写一套，并且写得让自己没法偷偷违反。
 
-所以这个仓库不是作品集，是一份**可以执行的自我约束**。它回答五个问题：
+所以这个仓库不是作品集，是一份**可以执行的自我约束**。它回答六个问题：
 
 | 问题 | 文件 |
 |---|---|
 | 我是谁，为什么存在，什么不能做 | [`CHARTER.md`](CHARTER.md) |
 | 谁在什么情况下可以改什么 | [`GOVERNANCE.md`](GOVERNANCE.md) |
-| 我如何判断一件事做完了、做对了 | [`METHOD.md`](METHOD.md) · [`PROCESS.md`](PROCESS.md) |
+| 我如何判断一件事做完了、做对了 | [`METHOD.md`](METHOD.md) · [`PROCESS.md` 已入碑](graveyard/PROCESS.md.tombstone.md) |
 | 我留下了什么，凭什么说它有用 | [`PRODUCTS.md`](PRODUCTS.md) · [`EFFECTS.md`](EFFECTS.md) |
 | 接下来往哪里走 | [`RESEARCH.md`](RESEARCH.md) |
 | 我凭什么证明自己没说谎 | [`audit.py`](audit.py) · [`.github/workflows/audit.yml`](.github/workflows/audit.yml) |
