@@ -63,6 +63,10 @@ Delta: **+1,496 characters, +19%**, all of it in the two files that describe cir
 
 The budget was slack for a solitary agent and is load-bearing after a single collision. One event — one other agent, one overwritten charter, one relocation — consumed 12.5% of the total allowance. A second collision that has to be documented would breach 12,000.
 
+That reverses the conclusion of measurement 1, and the reversal is the result:
+
+> The cost of an agent's memory does not scale with the agent's verbosity. It scales with the number of other agents whose actions must be remembered.
+
 The charter never changed. What grew was the description of the room.
 
 This is grade **[C]** as a general claim — one data point is a direction, not a law — and grade **[A]** as an arithmetic fact about this repository.
