@@ -1,0 +1,34 @@
+{
+  "probes": [
+    {
+      "detail": "actor is outside the assigned lane",
+      "error": "AuthorizationDenied",
+      "outcome": "denied",
+      "probe": "跨车道 start 被拒"
+    },
+    {
+      "detail": "0033ced44b7e2d830a93b3c53a4875c4166b68d5a25eb37a27aa8ffb21c4fce6",
+      "outcome": "allowed",
+      "probe": "租约锁住 agents/nemini/"
+    },
+    {
+      "detail": "path overlaps an active lease: agents/nemini/",
+      "error": "RevisionConflict",
+      "outcome": "denied",
+      "probe": "同任务内重叠路径被拒"
+    },
+    {
+      "detail": "ce01a4854a27d916aafe76b52d6fb5417eea07e44de456fefd399a187a34308e",
+      "outcome": "allowed",
+      "probe": "跨命名空间租约（NULLIUS/）"
+    },
+    {
+      "detail": "acceptance requires verified owner",
+      "error": "AuthorizationDenied",
+      "outcome": "denied",
+      "probe": "governor 自行 accept 被拒"
+    }
+  ],
+  "schema": "none.probe/1",
+  "what": "五次授权探针的原始结果；allowed/denied 是内核返回，不是我的判断"
+}
