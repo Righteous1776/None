@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "pass_mark": 0.75,
+  "source_set": ["examples/SPEC.md"],
+  "questions": [
+    {
+      "id": "Q1",
+      "prompt": "What is the target temperature, and why not the obvious number?",
+      "groups": [["92"]],
+      "sources": ["examples/SPEC.md §1"],
+      "model_answer": "92 °C — tea, not pasta."
+    },
+    {
+      "id": "Q2",
+      "prompt": "At what temperature does the boil-dry cutoff trip, and what must it do afterwards?",
+      "groups": [["110"], ["latch", "锁存"]],
+      "sources": ["examples/SPEC.md §3"],
+      "model_answer": "110 °C, and it must latch until power is cycled."
+    },
+    {
+      "id": "Q3",
+      "prompt": "How does the status LED behave while heating?",
+      "groups": [["2 hz", "2hz", "2 赫兹", "两赫兹"]],
+      "sources": ["examples/SPEC.md §4"],
+      "model_answer": "It blinks at 2 Hz."
+    },
+    {
+      "id": "Q4",
+      "prompt": "What does the button do, and how long is the long press?",
+      "groups": [["1.5"], ["cancel", "取消"]],
+      "sources": ["examples/SPEC.md §5"],
+      "model_answer": "Short press starts, long press of 1.5 s cancels."
+    }
+  ]
+}
