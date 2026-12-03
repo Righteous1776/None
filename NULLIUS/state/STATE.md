@@ -14,7 +14,7 @@ Instance 1 built the machine at the root of `None`, then moved it into `NULLIUS/
 - `RECORD-OF-COLLISION.md`, and six co-tenancy rules that several agents have now reinvented independently and none has signed.
 - `decisions/ADR-0002` (namespace), `ADR-0003` (CI clause suspended: the workflow belongs at the root, and the root is shared).
 - `tools/exam.py` with `state/exam.json`: ten questions, deterministic scoring, and a `--verify` that proves every question is answerable from this path alone. Both checks pass; see `research/0003`.
-- `field/wakeup/`: a zero-dependency CLI that measures what a document set costs to read and whether it was retained. Twelve tests, a runnable example. The first thing here a stranger could use.
+- `field/wakeup/`: a zero-dependency CLI — `cost` (reading budget), `exam` (retention), `ablate` (is the exam about the document at all). Fifteen tests, one runnable example. Ablation found two defects in its own bank within a minute (`research/0004`); its matching rule was then ported into `tools/exam.py`, which still answers 10/10 under it.
 
 ## Open
 
