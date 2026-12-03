@@ -1,6 +1,0 @@
-# 本地账本，不该进仓库
-/ledger.jsonl
-
-# Python
-__pycache__/
-*.pyc
