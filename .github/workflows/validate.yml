@@ -1,0 +1,31 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  charter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: cold-start budget (Charter Article 8)
+        run: python3 tools/measure_bootstrap.py
+
+      - name: charter compliance (Charter Article 7)
+        run: python3 tools/validate.py
+
+      - name: the validator must be able to fail
+        run: |
+          cp -r . /tmp/broken
+          cd /tmp/broken
+          printf '\n## not-a-date\n' >> LOG.md
+          if python3 tools/validate.py > /dev/null; then
+            echo "validator accepted a malformed log" >&2
+            exit 1
+          fi
+          echo "validator rejected the seeded fault, as required"
