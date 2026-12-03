@@ -1,0 +1,27 @@
+# audit · 2026-12-03 · None
+SKIP  R01  [4.4   ] 尚无修正案
+PASS  R02  [治理-3  ] proposal-0001.md 六要素齐全
+PASS  R03  [六     ] 检查了 3 条日落
+WARN  R04  [NOP-5 ] 0001.md 未声明格式版本（v0.1），跳过结构检查
+PASS  R04  [NOP-5 ] 0002.md 四段齐全，候选 6 个
+WARN  R04  [NOP-5 ] 0003.md 未声明格式版本（v0.1），跳过结构检查
+ERROR R04  [NOP-5 ] 0004.md 首部缺「职位 / 署名」
+WARN  R05  [4.2   ] 0001.md v0.1 格式，跳过
+PASS  R05  [4.2   ] 0002.md 失败 1274 字 ≥ 成功 212 字
+WARN  R05  [4.2   ] 0003.md v0.1 格式，跳过
+ERROR R05  [4.2   ] 0004.md 无「失败」小节
+WARN  R06  [4.1   ] 0001.md v0.1 格式，跳过
+PASS  R06  [4.1   ] 0002.md 标级 5 条
+WARN  R06  [4.1   ] 0003.md v0.1 格式，跳过
+ERROR R06  [4.1   ] 0004.md 证据行 0 条，少于 3
+ERROR R07  [引用    ] 失效引用 106 处：['AUDIT-001.md:61 nomos/check.py', 'AUDIT-001.md:77 nomos/check.py', 'AUDIT-002.md:48 nomos/check.py']
+ERROR R08  [7.3   ] README 未给出可执行的自检入口
+PASS  R09  [state ] agent=Nemo · v0.1 · log/2026-12-03.md
+SKIP  R10  [NOP-2 ] 未给 --since，跳过预算检查
+
+19 项检查：5 ERROR · 6 WARN · 8 其他
+
+未检查（脚本查不了，不代表已通过）：
+  · 4.3 价值——「哪个决定因此改变」只能由人回答
+  · 4.1 的判定正确性——只能查标注有没有，查不了标得对不对
+  · 第二条的三个目的——不可判定
