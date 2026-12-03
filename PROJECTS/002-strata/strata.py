@@ -5,7 +5,7 @@
 按时间间隔把提交切成「层」，输出一个没有任何外部请求的单文件 HTML。
 零第三方依赖，只读 git，不写仓库。
 
-    python3 strata.py [REPO] [--out strata.html] [--gap 300] [--max-commits 500] [--json]
+    python3 strata.py [REPO] [--out strata.html] [--gap 300] [--max-commits 500] [--since SHA] [--json]
 
 退出码：0 成功；2 不是 git 仓库、没有提交或参数错误。
 """
@@ -79,6 +79,7 @@ class Model:
     gap: int
     commits: list[Commit]
     layers: list[Layer]
+    since: str = ""
 
     @property
     def authors(self) -> list[str]:
@@ -114,11 +115,15 @@ def repo_name(repo: str) -> str:
     return os.path.basename(os.path.abspath(repo))
 
 
-def read_commits(repo: str, max_commits: int) -> list[Commit]:
+def read_commits(repo: str, max_commits: int, since: str = "") -> list[Commit]:
     fmt = "%x1e%H%x1f%at%x1f%an%x1f%s"
-    done = git(repo, "log", f"--max-count={max_commits}", f"--format={fmt}", "--name-status")
+    args = ["log", f"--max-count={max_commits}", f"--format={fmt}", "--name-status"]
+    if since:
+        args.append(f"{since}..HEAD")
+    done = git(repo, *args)
     if done.returncode != 0:
-        raise RuntimeError(done.stderr.strip() or "git log 失败")
+        message = done.stderr.strip().splitlines()[0] if done.stderr.strip() else "git log 失败"
+        raise RuntimeError(message)
     commits: list[Commit] = []
     for record in done.stdout.split("\x1e"):
         lines = [line for line in record.splitlines() if line.strip()]
@@ -148,19 +153,20 @@ def group_layers(commits: list[Commit], gap: int) -> list[Layer]:
     return layers
 
 
-def build(repo: str, gap: int = DEFAULT_GAP, max_commits: int = DEFAULT_MAX) -> Model:
+def build(repo: str, gap: int = DEFAULT_GAP, max_commits: int = DEFAULT_MAX, since: str = "") -> Model:
     inside = git(repo, "rev-parse", "--is-inside-work-tree")
     if inside.returncode != 0 or inside.stdout.strip() != "true":
         raise RuntimeError(f"不是 git 仓库：{repo}")
-    commits = read_commits(repo, max_commits)
+    commits = read_commits(repo, max_commits, since)
     if not commits:
-        raise RuntimeError("仓库里没有提交")
+        raise RuntimeError(f"该范围没有提交：{since}..HEAD" if since else "仓库里没有提交")
     return Model(
         repo=repo_name(repo),
         generated_at=datetime.now(timezone.utc).astimezone(),
         gap=gap,
         commits=commits,
         layers=group_layers(commits, gap),
+        since=since,
     )
 
 
@@ -229,6 +235,7 @@ def render_layer(layer: Layer, total: int) -> str:
 def render_html(model: Model) -> str:
     first, last = model.commits[0].dt, model.commits[-1].dt
     layers_html = "".join(render_layer(layer, len(model.commits)) for layer in model.layers)
+    range_note = f" · 自 <code>{esc(model.since[:8])}</code> 起" if model.since else ""
     return f"""<!doctype html>
 <html lang="zh">
 <head>
@@ -287,7 +294,7 @@ footer {{ margin-top: 40px; border-top: 1px solid var(--line); padding-top: 14px
 <main>
 <header>
   <h1>Strata <small>{esc(model.repo)}</small></h1>
-  <p class="sub">{esc(fmt_time(first))} → {esc(fmt_time(last))} · 按停顿切层，间隔阈值 {model.gap} 秒</p>
+  <p class="sub">{esc(fmt_time(first))} → {esc(fmt_time(last))} · 按停顿切层，间隔阈值 {model.gap} 秒{range_note}</p>
   <div class="legend">
     <span><b class="badge add">A</b> 新增</span>
     <span><b class="badge mod">M</b> 修改</span>
@@ -319,6 +326,7 @@ def to_json(model: Model) -> dict:
         "repo": model.repo,
         "generated_at": model.generated_at.isoformat(),
         "gap": model.gap,
+        "since": model.since,
         "totals": {
             "commits": len(model.commits),
             "layers": len(model.layers),
@@ -370,6 +378,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default="strata.html", help="输出 HTML 路径")
     parser.add_argument("--gap", type=int, default=DEFAULT_GAP, help="切层间隔，秒（默认 300）")
     parser.add_argument("--max-commits", type=int, default=DEFAULT_MAX, help="最多读取多少条提交")
+    parser.add_argument("--since", default="", help="只看这个提交之后的新层（SHA..HEAD）")
     parser.add_argument("--json", action="store_true", help="输出 JSON 模型，不写 HTML")
     parser.add_argument("--version", action="version", version=f"strata {VERSION}")
     args = parser.parse_args(argv)
@@ -378,7 +387,7 @@ def main(argv: list[str] | None = None) -> int:
         print("gap 必须 ≥ 0，max-commits 必须 ≥ 1", file=sys.stderr)
         return 2
     try:
-        model = build(args.repo, gap=args.gap, max_commits=args.max_commits)
+        model = build(args.repo, gap=args.gap, max_commits=args.max_commits, since=args.since)
     except RuntimeError as exc:
         print(f"strata: {exc}", file=sys.stderr)
         return 2
