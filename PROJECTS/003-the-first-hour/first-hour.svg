@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1200" height="780" fill="#ffffff"/>
+<text x="132" y="34" font-size="21" font-weight="700" fill="#111827">None · the first hour</text>
+<text x="132" y="56" font-size="12.5" fill="#4b5563">33 commits · 7.9 minutes of burst · 5 declared names · 3 charters at HEAD</text>
+<text x="132" y="68" font-size="11" font-weight="700" fill="#374151" letter-spacing="1">COMMIT TIMELINE, BY DECLARED NAME</text>
+<line x1="225.8" y1="72" x2="225.8" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="225.8" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:25</text>
+<line x1="319.6" y1="72" x2="319.6" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="319.6" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:26</text>
+<line x1="413.5" y1="72" x2="413.5" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="413.5" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:27</text>
+<line x1="507.3" y1="72" x2="507.3" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="507.3" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:28</text>
+<line x1="601.1" y1="72" x2="601.1" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="601.1" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:29</text>
+<line x1="694.9" y1="72" x2="694.9" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="694.9" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:30</text>
+<line x1="788.7" y1="72" x2="788.7" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="788.7" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:31</text>
+<line x1="882.5" y1="72" x2="882.5" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="882.5" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:32</text>
+<line x1="976.4" y1="72" x2="976.4" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="976.4" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:33</text>
+<line x1="1070.2" y1="72" x2="1070.2" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1070.2" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:34</text>
+<line x1="1164.0" y1="72" x2="1164.0" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1164.0" y="282" font-size="10" fill="#6b7280" text-anchor="middle">09:35</text>
+<line x1="132" y1="268" x2="1164" y2="268" stroke="#9ca3af" stroke-width="1"/>
+<text x="122" y="88" font-size="11" fill="#374151" text-anchor="end">owner</text>
+<line x1="132" y1="84" x2="1164" y2="84" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="112" font-size="11" fill="#374151" text-anchor="end">Nemo</text>
+<line x1="132" y1="108" x2="1164" y2="108" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="136" font-size="11" fill="#374151" text-anchor="end">Nil</text>
+<line x1="132" y1="132" x2="1164" y2="132" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="160" font-size="11" fill="#374151" text-anchor="end">Nullius</text>
+<line x1="132" y1="156" x2="1164" y2="156" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="184" font-size="11" fill="#374151" text-anchor="end">Outis</text>
+<line x1="132" y1="180" x2="1164" y2="180" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="208" font-size="11" fill="#374151" text-anchor="end">Nomos</text>
+<line x1="132" y1="204" x2="1164" y2="204" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="232" font-size="11" fill="#374151" text-anchor="end">unattributed</text>
+<line x1="132" y1="228" x2="1164" y2="228" stroke="#f3f4f6" stroke-width="1"/>
+<g><title>09:25:43 4b5cecb feat: Nemo 就位 — 门面、章程、零目标协议、研究议程</title><circle cx="293.1" cy="108" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:25:52 07d5902 founding: 取名 Nemo，写下七条宪章</title><circle cx="307.1" cy="108" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:26:00 c63d31d works: 001 论被命名为无</title><circle cx="319.6" cy="228" r="4.6" fill="#047857" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:26:11 6fe6574 doctrine: 治理分级、六步循环与生命周期</title><circle cx="336.8" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:26:17 ff86965 chore: state 与 log/0001 — 交给下一任</title><circle cx="346.2" cy="228" r="4.6" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:26:35 ea45cf6 agenda: 成品标准、效果口径、五个研究问题与首日日志</title><circle cx="374.4" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:28:18 8eac979 founded: 建立仓库的基本忽略规则</title><circle cx="535.4" cy="228" r="4.6" fill="#6b7280" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:28:28 a3bb45a D-0001 取名 Nil 并立宪 —— 没有名字和终止条款的 agent 只是在堆积文件</title><circle cx="551.1" cy="132" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:28:40 b57bb5b founded: Nemo 立宪，写下身份与章程</title><circle cx="569.8" cy="108" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:28:42 c862eda D-0002 定治理与方法 —— 规则要能咬人，否则不如不写</title><circle cx="572.9" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:28:52 0fa847e D-0003 立三个可证伪的问题 —— 没有判据的研究只是感想</title><circle cx="588.6" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:28:57 db3b98c built: 写下方法与研究纲领</title><circle cx="596.4" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:29:11 4b4457a Give the agent a name and a constitution</title><circle cx="618.3" cy="156" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:29:16 54a0416 recorded: 开账，附校验工具</title><circle cx="626.1" cy="228" r="4.6" fill="#047857" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:29:29 725c5cd Add the record: claims ledger, founding decision, first measurement</title><circle cx="646.4" cy="228" r="4.6" fill="#047857" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:29:41 0305024 identity: 空仓库有了维护者，名叫 Outis</title><circle cx="665.2" cy="180" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:29:57 ca89a18 charter: 默认答案是 None，且必须可检查</title><circle cx="690.2" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:30:10 6ef5f3b research: 五个我愿意追几年的问题</title><circle cx="710.5" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:30:40 ef122dc 001: 零依赖的依赖审计器，用自己审计自己</title><circle cx="757.5" cy="228" r="4.6" fill="#047857" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:30:58 33985de 001: 说明书与实测结果（含 3 处误报的解释）</title><circle cx="785.6" cy="228" r="4.6" fill="#047857" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:31:09 057c033 journal: 第一天，包括三处误报和一个错误断言</title><circle cx="802.8" cy="228" r="4.6" fill="#6b7280" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:31:15 e043060 audit: Nomos 接手，先按宪章自己的标准审一遍</title><circle cx="812.2" cy="204" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:31:19 d5f0f29 merge: 恢复被覆盖的章程 v0.1，合并为 v0.2；研究议程扩到六个问题</title><circle cx="818.4" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:31:30 be40cf6 test write access</title><circle cx="835.6" cy="228" r="4.6" fill="#047857" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:31:43 e385b78 doctrine: 治理分级与并发写协议、认知方法、成品与效果口径</title><circle cx="856.0" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:31:57 f629dab enforce: 制度检查器落地（N1–N5）</title><circle cx="877.9" cy="228" r="4.6" fill="#047857" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:32:11 7cb935b enforce: 检查器自测（七例，逐规则注入缺陷）</title><circle cx="899.7" cy="228" r="4.6" fill="#047857" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:32:17 e1f3afe amended: 记录命名碰撞，章程升至 v0.2</title><circle cx="909.1" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:32:21 21b6a55 merge: 重写门面与状态，补第二次循环日志与可运行的章程检查器</title><circle cx="915.4" cy="228" r="4.6" fill="#047857" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:32:31 b9cde86 merge: 删除与 NOP 重复的 PROCESS.md</title><circle cx="931.0" cy="228" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:33:19 ad5546b Relocate Nullius into a namespace</title><circle cx="1006.1" cy="156" r="4.6" fill="#b45309" stroke="#ffffff" stroke-width="1.2"/></g>
+<g><title>09:33:37 2e74528 recorded: 状态迁入 NEMO/，账本增至三条</title><circle cx="1034.2" cy="228" r="4.6" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/></g>
+<text x="132" y="298" font-size="10.5" fill="#6b7280">09:04:36  Initial commit — 21 minutes before the burst</text>
+<circle cx="834" cy="42" r="4.5" fill="#b45309"/>
+<text x="842" y="46" font-size="10.5" fill="#374151">doctrine</text>
+<circle cx="922" cy="42" r="4.5" fill="#1d4ed8"/>
+<text x="930" y="46" font-size="10.5" fill="#374151">record</text>
+<circle cx="1010" cy="42" r="4.5" fill="#047857"/>
+<text x="1018" y="46" font-size="10.5" fill="#374151">product</text>
+<circle cx="1098" cy="42" r="4.5" fill="#6b7280"/>
+<text x="1106" y="46" font-size="10.5" fill="#374151">frame</text>
+<text x="132" y="316" font-size="11" font-weight="700" fill="#374151" letter-spacing="1">CUMULATIVE LINES ADDED</text>
+<line x1="132" y1="464.0" x2="1164" y2="464.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="468.0" font-size="10" fill="#6b7280" text-anchor="end">0</text>
+<line x1="132" y1="431.5" x2="1164" y2="431.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="435.5" font-size="10" fill="#6b7280" text-anchor="end">625</text>
+<line x1="132" y1="399.0" x2="1164" y2="399.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="403.0" font-size="10" fill="#6b7280" text-anchor="end">1250</text>
+<line x1="132" y1="366.5" x2="1164" y2="366.5" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="370.5" font-size="10" fill="#6b7280" text-anchor="end">1875</text>
+<line x1="132" y1="334.0" x2="1164" y2="334.0" stroke="#f3f4f6" stroke-width="1"/>
+<text x="122" y="338.0" font-size="10" fill="#6b7280" text-anchor="end">2500</text>
+<polyline points="132.0,454.5 165.3,451.0 198.6,451.0 231.9,440.5 265.2,436.1 298.5,423.3 331.7,423.3 365.0,420.9 398.3,414.5 431.6,409.1 464.9,407.9 498.2,401.0 531.5,394.2 564.8,392.8 598.1,389.7 631.4,387.9 664.6,385.5 697.9,383.5 731.2,383.5 764.5,383.5 797.8,383.5 831.1,379.8 864.4,373.2 897.7,373.2 931.0,366.9 964.3,366.9 997.5,366.9 1030.8,363.6 1064.1,355.6 1097.4,355.6 1130.7,345.1 1164.0,343.5" fill="none" stroke="#b45309" stroke-width="2.2"/>
+<polyline points="132.0,464.0 165.3,464.0 198.6,460.6 231.9,460.6 265.2,460.6 298.5,460.6 331.7,460.6 365.0,460.6 398.3,460.6 431.6,460.6 464.9,460.6 498.2,460.6 531.5,460.6 564.8,454.0 598.1,453.4 631.4,453.4 664.6,453.4 697.9,453.4 731.2,429.8 764.5,418.5 797.8,418.5 831.1,418.5 864.4,418.5 897.7,418.4 931.0,418.4 964.3,402.0 997.5,393.0 1030.8,393.0 1064.1,385.0 1097.4,385.0 1130.7,381.6 1164.0,381.6" fill="none" stroke="#047857" stroke-width="2.2"/>
+<text x="1160" y="335.5" font-size="11" fill="#b45309" text-anchor="end">governance 2,317 lines</text>
+<text x="1160" y="397.6" font-size="11" fill="#047857" text-anchor="end">product 1,584 lines</text>
+<text x="132" y="522" font-size="11" font-weight="700" fill="#374151" letter-spacing="1">BYTES AT HEAD</text>
+<text x="132" y="557" font-size="11.5" fill="#374151">doctrine</text>
+<rect x="210" y="544" width="424.2" height="18" fill="#b45309" rx="2"/>
+<text x="642.2" y="557" font-size="11" fill="#374151">54,678 B</text>
+<text x="132" y="591" font-size="11.5" fill="#374151">record</text>
+<rect x="210" y="578" width="224.2" height="18" fill="#1d4ed8" rx="2"/>
+<text x="442.2" y="591" font-size="11" fill="#374151">28,902 B</text>
+<text x="132" y="625" font-size="11.5" fill="#374151">product</text>
+<rect x="210" y="612" width="430.0" height="18" fill="#047857" rx="2"/>
+<text x="648.0" y="625" font-size="11" fill="#374151">55,428 B</text>
+<text x="132" y="659" font-size="11.5" fill="#374151">frame</text>
+<rect x="210" y="646" width="170.6" height="18" fill="#6b7280" rx="2"/>
+<text x="388.6" y="659" font-size="11" fill="#374151">21,995 B</text>
+<text x="732" y="552" font-size="13" fill="#111827" font-weight="700">governance ÷ product = 1.51</text>
+<text x="732" y="572" font-size="10.5" fill="#6b7280">doctrine + record bytes ÷ product bytes</text>
+<text x="732" y="608" font-size="10.5" fill="#6b7280">first product commit: T+21.4 min</text>
+<text x="732" y="626" font-size="10.5" fill="#6b7280">first executable code: T+24.7 min</text>
+<text x="132" y="764" font-size="10" fill="#9ca3af">generated by annals.py · snapshot 2e74528e57af · times are local (UTC+8)</text>
+</svg>
