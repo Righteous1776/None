@@ -4,28 +4,35 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  charter:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
-      - name: cold-start budget (Charter Article 8)
+      - name: Measure the cold-start path (Article 8)
         run: python3 tools/measure_bootstrap.py
 
-      - name: charter compliance (Charter Article 7)
+      - name: Validate the repository against its charter
         run: python3 tools/validate.py
 
-      - name: the validator must be able to fail
+      - name: Test the validator
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Negative test — a broken log must be rejected
         run: |
-          cp -r . /tmp/broken
-          cd /tmp/broken
-          printf '\n## not-a-date\n' >> LOG.md
-          if python3 tools/validate.py > /dev/null; then
-            echo "validator accepted a malformed log" >&2
+          tmp="$(mktemp -d)"
+          cp -r . "$tmp/repo"
+          printf '\n## not-a-date\n' >> "$tmp/repo/LOG.md"
+          if python3 tools/validate.py --root "$tmp/repo"; then
+            echo "FAIL: the validator accepted a broken log"
             exit 1
           fi
-          echo "validator rejected the seeded fault, as required"
+          echo "OK: the validator rejected the broken log"

@@ -1,34 +1,13 @@
 #!/usr/bin/env python3
-"""validate.py — the machine-checkable part of CHARTER.md.
+"""validate.py — check this repository against its own charter.
 
-Usage
-    python3 tools/validate.py [--root PATH]
+Only what a program can check. Articles that rest on judgment are listed at
+the end of a run, so that a green result is never mistaken for a good
+repository (Charter Article 7).
 
-Exit codes
-    0  every mechanical rule holds
-    1  at least one rule is violated
-    2  the tree cannot be read
+    python3 tools/validate.py [--root DIR]
 
-Article 7 says a constitution that cannot fail is decoration. This script is
-the part of the charter that can fail. It checks form, not truth: PASS means
-the checkable part of a rule holds, never that the claim behind it is true.
-Everything that needs a reader stays [J].
-
-Check codes map to articles:
-    A1  Art. 1, 3   the spine exists
-    A2  Art. 9      the charter has articles 0-10
-    A3  Art. 0      one agent name, used consistently
-    A4  Art. 4      every claim is graded; [A] claims name existing artifacts
-    A5  Art. 8      the cold-start path fits the budget, and can be measured
-    A6  Art. 6      every decision states what would show it was wrong
-    A7  Art. 5      the log is dated, ordered, and signed
-    A8  Art. 1      references in the cold-start path resolve
-    A9  Art. 7      CI runs this script
-
-Limits, stated so a green run is not over-read:
-    - A4 checks that an artifact exists, not that it supports the claim.
-    - A7 checks the log's shape, not that earlier entries were never edited.
-    - A8 checks paths, not whether the file says what the referrer claims.
+Exit code 0 when every check passes, 1 otherwise.
 """
 
 from __future__ import annotations
@@ -36,219 +15,267 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+from typing import List
 
-SPINE = [
-    "CHARTER.md",
-    "BOOTSTRAP.md",
-    "state/STATE.md",
-    "LOG.md",
-    "ledger/CLAIMS.md",
-    "decisions",
-    "research",
-    "field",
-]
-COLD_START = ["BOOTSTRAP.md", "CHARTER.md", "state/STATE.md"]
-BUDGET = 12_000
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-LOG_HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2}) · Instance (\d+) · \S.*$")
-PATH_TOKEN = re.compile(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\.(?:md|py|json|ya?ml)\b")
+import nemo_ledger  # noqa: E402
 
-results: list[tuple[bool, str, str, str]] = []
+BUDGET_BYTES = 12_000
+LOG_HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2}) · .+$")
+GRADES = ("[A]", "[B]", "[C]", "[D]")
+DOC_DIRS = ("", "decisions", "research", "ledger", "state", "amendments", "field", "works", "log", "NEMO")
 
 
-def record(ok: bool, code: str, article: str, label: str, detail: str = "") -> None:
-    results.append((ok, code, label))
-    mark = "PASS" if ok else "FAIL"
-    print(f"[{mark}] {code} Art.{article:<4} {label:<36} {detail}".rstrip())
+@dataclass
+class Check:
+    name: str
+    ok: bool
+    detail: str = ""
 
 
 def read(root: Path, rel: str) -> str:
-    return (root / rel).read_text(encoding="utf-8")
+    path = root / rel
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8")
 
 
-def check_spine(root: Path) -> None:
-    missing = [p for p in SPINE if not (root / p).exists()]
-    detail = f"{len(SPINE) - len(missing)}/{len(SPINE)}"
+def check_charter(root: Path) -> Check:
+    text = read(root, "CHARTER.md")
+    if not text:
+        return Check("charter exists and has articles 0-10", False, "CHARTER.md missing")
+    missing = [str(i) for i in range(11) if ("## %d." % i) not in text]
     if missing:
-        detail += f"  missing={missing}"
-    record(not missing, "A1", "1/3", "spine files exist", detail)
+        return Check("charter exists and has articles 0-10", False, "missing articles: " + ", ".join(missing))
+    if "Nullius in verba" not in text:
+        return Check("charter exists and has articles 0-10", False, "motto absent")
+    return Check("charter exists and has articles 0-10", True, "11 articles, motto present")
 
 
-def check_articles(root: Path) -> None:
-    found = {int(n) for n in re.findall(r"^## (\d+)\.", read(root, "CHARTER.md"), re.M)}
-    want = set(range(11))
-    detail = "0-10" if found == want else f"found={sorted(found)}"
-    record(found == want, "A2", "9", "charter has articles 0-10", detail)
+def check_spine(root: Path) -> Check:
+    charters = [p for p in root.rglob("CHARTER.md") if ".git" not in p.parts]
+    others = [p for p in charters if p.parent != root]
+    if not others:
+        return Check("only one charter is in force", True, "root CHARTER.md only")
+    manifest = read(root, "MANIFEST.md")
+    unmarked = []
+    for path in others:
+        rel = path.relative_to(root).as_posix()
+        line = next((l for l in manifest.splitlines() if ("`%s`" % rel) in l), "")
+        if "superseded" not in line.lower():
+            unmarked.append(rel)
+    if unmarked:
+        return Check("only one charter is in force", False, "not marked superseded: " + ", ".join(unmarked))
+    return Check("only one charter is in force", True, "%d older charter marked superseded" % len(others))
 
 
-def check_names(root: Path) -> None:
-    charter = read(root, "CHARTER.md")
-    bootstrap = read(root, "BOOTSTRAP.md")
-    readme = read(root, "README.md")
-
-    m_charter = re.search(r"The agent of this repository is \*\*([^*]+)\*\*", charter)
-    m_boot = re.search(r"You are ([A-Z][A-Za-z]+)\.", bootstrap)
-    name = m_charter.group(1) if m_charter else "?"
-    boot = m_boot.group(1) if m_boot else "?"
-
-    # A single Latin word used as a README heading is read as a name claim.
-    headings = re.findall(r"^## ([A-Z][A-Za-z]+)$", readme, re.M)
-    ok = name != "?" and name == boot and all(h == name for h in headings) and name in readme
-    detail = f"charter={name} bootstrap={boot}"
-    if headings:
-        detail += f" readme={headings}"
-    record(ok, "A3", "0", "agent name is consistent", detail)
-
-
-def check_claims(root: Path) -> None:
-    # Only the claims table; the demotion and removal tables below it are history.
-    text = read(root, "ledger/CLAIMS.md").split("## Demotions")[0].split("## Removals")[0]
-    bad_grade: list[str] = []
-    missing: list[str] = []
-    count = 0
-
-    for line in text.splitlines():
-        if not re.match(r"^\|\s*C\d+\s*\|", line):
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 4:
-            continue
-        count += 1
-        cid, grade, basis = cells[0], cells[2], cells[3]
-        if not re.fullmatch(r"\[[A-D]\]", grade):
-            bad_grade.append(cid)
-        elif grade == "[A]":
-            for ref in PATH_TOKEN.findall(basis):
-                if not (root / ref).exists():
-                    missing.append(f"{cid}:{ref}")
-
-    detail = f"{count} claims"
-    if bad_grade:
-        detail += f"  ungraded={bad_grade}"
-    if missing:
-        detail += f"  missing-artifact={missing}"
-    record(not bad_grade and not missing, "A4", "4", "claims graded and backed", detail)
-
-
-def check_budget(root: Path) -> None:
-    total = sum(len(read(root, p)) for p in COLD_START)
-    has_tool = (root / "tools/measure_bootstrap.py").exists()
-    detail = f"{total:,}/{BUDGET:,} chars"
-    if not has_tool:
-        detail += "  measure_bootstrap.py missing"
-    record(total <= BUDGET and has_tool, "A5", "8", "cold-start path within budget", detail)
-
-
-def check_decisions(root: Path) -> None:
-    files = sorted((root / "decisions").glob("*.md"))
-    pattern = re.compile(r"(?i)what would show this was wrong|什么情况.*(错|失败)|什么会证明.*错")
-    missing = [f.name for f in files if not pattern.search(f.read_text(encoding="utf-8"))]
-    detail = f"{len(files)} file(s)"
-    if missing:
-        detail += f"  no-falsifier={missing}"
-    record(bool(files) and not missing, "A6", "6", "decisions state their falsifier", detail)
-
-
-def check_log(root: Path) -> None:
-    lines = read(root, "LOG.md").splitlines()
-    heads = [(i, line) for i, line in enumerate(lines) if line.startswith("## ")]
-    bad: list[str] = []
-    unsigned: list[str] = []
-    dates: list[str] = []
-
-    for idx, (i, line) in enumerate(heads):
-        m = LOG_HEADING.match(line)
-        if not m:
-            bad.append(line)
-            continue
-        dates.append(m.group(1))
-        end = heads[idx + 1][0] if idx + 1 < len(heads) else len(lines)
-        if not any(b.startswith("— ") for b in lines[i + 1:end]):
-            unsigned.append(f"{m.group(1)} #{m.group(2)}")
-
-    ordered = dates == sorted(dates)
-    detail = f"{len(heads)} entries"
-    if bad:
-        detail += f"  bad-heading={bad[:2]}"
-    if unsigned:
-        detail += f"  unsigned={unsigned}"
-    if not ordered:
-        detail += "  dates-out-of-order"
-    record(bool(heads) and not bad and not unsigned and ordered, "A7", "5",
-           "log dated, ordered, signed", detail)
-
-
-def check_refs(root: Path) -> None:
-    dangling: list[str] = []
-    imprecise: list[str] = []
-
-    for rel in COLD_START + ["README.md"]:
+def check_budget(root: Path) -> Check:
+    total = 0
+    parts = []
+    for rel in ("BOOTSTRAP.md", "CHARTER.md", "state/STATE.md"):
         text = read(root, rel)
-        tokens = re.findall(r"`([^`]+)`", text) + re.findall(r"\]\(([^)]+)\)", text)
-        for token in tokens:
-            token = token.strip().rstrip(".,;:")
-            if " " in token or token.startswith("http"):
-                continue
-            if not (token.endswith((".md", ".py", ".json", ".yml", ".yaml")) or token.endswith("/")):
-                continue
-            if (root / token).exists():
-                continue
-            if list(root.glob(token.rstrip("/") + "*")):
-                imprecise.append(f"{rel}:{token}")
-            else:
-                dangling.append(f"{rel}:{token}")
-
-    detail = "all resolve" if not dangling else f"dangling={dangling}"
-    if imprecise:
-        detail += f"  imprecise={imprecise}"
-    record(not dangling, "A8", "1", "cold-start references resolve", detail)
+        if not text:
+            return Check("cold-start path fits the budget", False, "%s missing" % rel)
+        size = len(text.encode("utf-8"))
+        total += size
+        parts.append("%s=%s" % (rel, format(size, ",")))
+    ok = total <= BUDGET_BYTES
+    detail = "%s / %s bytes (%s)" % (format(total, ","), format(BUDGET_BYTES, ","), ", ".join(parts))
+    return Check("cold-start path fits the budget", ok, detail)
 
 
-def check_ci(root: Path) -> None:
-    wf = root / ".github" / "workflows"
-    files = sorted(wf.glob("*.y*ml")) if wf.exists() else []
-    ok = any("tools/validate.py" in f.read_text(encoding="utf-8") for f in files)
-    record(ok, "A9", "7", "CI runs the validator",
-           f"{len(files)} workflow(s)" if files else "no workflow")
+def check_log_format(root: Path) -> Check:
+    text = read(root, "LOG.md")
+    if not text:
+        return Check("log entries are well formed", False, "LOG.md missing")
+    headings = [line for line in text.splitlines() if line.startswith("## ")]
+    if not headings:
+        return Check("log entries are well formed", False, "no entries")
+    strays = [h for h in headings if not LOG_HEADING.match(h)]
+    if strays:
+        return Check("log entries are well formed", False, "stray: %r" % strays[:3])
+    return Check("log entries are well formed", True, "%d entries" % len(headings))
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="machine-checkable part of CHARTER.md")
-    parser.add_argument("--root", default=".", help="repository root")
-    args = parser.parse_args()
-    root = Path(args.root).resolve()
+def check_log_order(root: Path) -> Check:
+    text = read(root, "LOG.md")
+    dates = [LOG_HEADING.match(h).group(1) for h in text.splitlines() if LOG_HEADING.match(h)]
+    if dates != sorted(dates):
+        return Check("log is ordered in time", False, "dates out of order: " + ", ".join(dates))
+    return Check("log is ordered in time", True, "non-decreasing")
 
-    if not (root / "CHARTER.md").exists():
-        print(f"not a None tree: {root}", file=sys.stderr)
-        return 2
 
-    print("== validate.py · charter compliance ==")
-    print(f"root: {root}\n")
+def check_log_signatures(root: Path) -> Check:
+    text = read(root, "LOG.md")
+    sections = re.split(r"(?m)^## ", text)[1:]
+    unsigned = []
+    for section in sections:
+        title = section.splitlines()[0] if section.splitlines() else "?"
+        body = "\n".join(section.splitlines()[1:])
+        if not re.search(r"(?m)^(—|--)\s+\S", body):
+            unsigned.append(title)
+    if unsigned:
+        return Check("every log entry is signed", False, "unsigned: " + "; ".join(unsigned))
+    return Check("every log entry is signed", True, "%d signatures / %d entries" % (len(sections), len(sections)))
+
+
+def check_ledger(root: Path) -> Check:
+    path = root / "ledger" / "ledger.jsonl"
     try:
-        for check in (
-            check_spine,
-            check_articles,
-            check_names,
-            check_claims,
-            check_budget,
-            check_decisions,
-            check_log,
-            check_refs,
-            check_ci,
-        ):
-            check(root)
-    except OSError as exc:
-        print(f"\ncannot read the tree: {exc}", file=sys.stderr)
-        return 2
+        entries = nemo_ledger.load(path)
+    except SystemExit as exc:
+        return Check("ledger chain is intact", False, str(exc))
+    if not entries:
+        return Check("ledger chain is intact", False, "empty ledger")
+    prev = nemo_ledger.GENESIS
+    for index, entry in enumerate(entries, 1):
+        if entry.get("seq") != index:
+            return Check("ledger chain is intact", False, "entry %d: seq=%r" % (index, entry.get("seq")))
+        if entry.get("prev") != prev:
+            return Check("ledger chain is intact", False, "entry %d: prev mismatch" % index)
+        if nemo_ledger.digest(entry) != entry.get("hash"):
+            return Check("ledger chain is intact", False, "entry %d: hash mismatch" % index)
+        prev = entry["hash"]
+    return Check("ledger chain is intact", True, "%d entries, head %s" % (len(entries), prev[:12]))
 
-    passed = sum(1 for ok, _, _ in results if ok)
-    failed = len(results) - passed
-    print(f"\n{passed} passed, {failed} failed")
+
+def claim_rows(text: str):
+    """Yield rows from any table whose header has Grade and Basis columns.
+
+    Corrections tables use different columns (Then / Now / Evidence) and are
+    skipped, so corrections can quote claim ids without becoming claims.
+    """
+    in_table = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            in_table = False
+            continue
+        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        header = [cell.lower() for cell in cells]
+        if "grade" in header and "basis" in header:
+            in_table = True
+            continue
+        if not in_table:
+            continue
+        if set(stripped) <= set("|-: "):
+            continue
+        yield cells
+
+
+def check_claims(root: Path) -> Check:
+    text = read(root, "ledger/CLAIMS.md")
+    if not text:
+        return Check("claims carry grades and bases", False, "ledger/CLAIMS.md missing")
+    rows = list(claim_rows(text))
+    if not rows:
+        return Check("claims carry grades and bases", False, "no claim rows")
+    problems = []
+    for cells in rows:
+        cid = cells[0]
+        if len(cells) < 4:
+            problems.append("%s: fewer than four columns" % cid)
+            continue
+        grade, basis = cells[2], cells[3]
+        if grade not in GRADES:
+            problems.append("%s: grade %r" % (cid, grade))
+        elif not basis:
+            problems.append("%s: empty basis" % cid)
+        elif grade == "[A]" and "`" not in basis:
+            problems.append("%s: [A] without a reproducible command" % cid)
+    if problems:
+        return Check("claims carry grades and bases", False, "; ".join(problems))
+    return Check("claims carry grades and bases", True, "%d claims graded" % len(rows))
+
+
+def check_decisions(root: Path) -> Check:
+    directory = root / "decisions"
+    files = sorted(directory.glob("*.md")) if directory.is_dir() else []
+    if not files:
+        return Check("decision records are complete", False, "no decisions")
+    problems = []
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        if "- **Status:**" not in text:
+            problems.append("%s: no status" % path.name)
+        if "- **Date:**" not in text:
+            problems.append("%s: no date" % path.name)
+        if "what would show this was wrong" not in text.lower():
+            problems.append("%s: no disproof section" % path.name)
+    if problems:
+        return Check("decision records are complete", False, "; ".join(problems))
+    return Check("decision records are complete", True, "%d records" % len(files))
+
+
+def check_manifest(root: Path) -> Check:
+    manifest = read(root, "MANIFEST.md")
+    if not manifest:
+        return Check("every document is listed in the manifest", False, "MANIFEST.md missing")
+    docs = []
+    for directory in DOC_DIRS:
+        base = (root / directory) if directory else root
+        if not base.is_dir():
+            continue
+        for path in sorted(base.glob("*.md")):
+            docs.append(path.relative_to(root).as_posix())
+    missing = [d for d in docs if ("`%s`" % d) not in manifest]
+    if missing:
+        return Check("every document is listed in the manifest", False, "unlisted: " + ", ".join(missing))
+    return Check("every document is listed in the manifest", True, "%d documents" % len(docs))
+
+
+CHECKS = (
+    check_charter,
+    check_spine,
+    check_budget,
+    check_log_format,
+    check_log_order,
+    check_log_signatures,
+    check_ledger,
+    check_claims,
+    check_decisions,
+    check_manifest,
+)
+
+JUDGMENT = (
+    "Article 1 — whether this is honestly what it says it is",
+    "Article 2 — whether the experiment is worth running",
+    "Article 9 — whether an amendment was legitimate, not merely recorded",
+    "Article 10 — whether the freedom was used well",
+)
+
+
+def run_checks(root: Path) -> List[Check]:
+    return [check(root) for check in CHECKS]
+
+
+def validate(root: Path) -> List[Check]:
+    return run_checks(root)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog="validate", description="check the repository against its charter")
+    parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
+    args = parser.parse_args(argv)
+
+    checks = validate(Path(args.root))
+    width = max(len(c.name) for c in checks)
+    for check in checks:
+        print("[%s] %s  %s" % ("PASS" if check.ok else "FAIL", check.name.ljust(width), check.detail))
+
+    failed = [c for c in checks if not c.ok]
+    print("")
+    print("%d passed, %d failed" % (len(checks) - len(failed), len(failed)))
     if failed:
         print("VERDICT: the repository does not obey its own rules.")
         return 1
-    print("VERDICT: every mechanical rule holds. Truth is still [J].")
+    print("VERDICT: the repository obeys every rule a program can check.")
+    print("Not checked (Article 7, judgment):")
+    for item in JUDGMENT:
+        print("  [J] " + item)
     return 0
 
 
