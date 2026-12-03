@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""test_strata.py — 六条测试，其中至少一条真的红过。"""
+"""test_strata.py — 八条测试，其中至少一条真的红过。"""
 
 from __future__ import annotations
 
@@ -60,6 +60,19 @@ class StrataTest(unittest.TestCase):
         self.assertEqual(len(model.layers), 2)
         self.assertEqual([len(layer.commits) for layer in model.layers], [2, 1])
 
+    def test_since_limits_range(self) -> None:
+        self.three_commits()
+        base = self.git("rev-parse", "HEAD~2").stdout.strip()
+        model = strata.build(self.repo, gap=300, since=base)
+        self.assertEqual([commit.subject for commit in model.commits], ["second", "third"])
+        self.assertEqual([len(layer.commits) for layer in model.layers], [1, 1])
+        self.assertEqual(model.since, base)
+
+    def test_since_unknown_ref(self) -> None:
+        self.three_commits()
+        with self.assertRaises(RuntimeError):
+            strata.build(self.repo, since="deadbeef")
+
     def test_html_is_self_contained(self) -> None:
         self.three_commits()
         page = strata.render_html(strata.build(self.repo, gap=300))
@@ -74,6 +87,7 @@ class StrataTest(unittest.TestCase):
         data = strata.to_json(strata.build(self.repo, gap=300))
         self.assertEqual(data["totals"]["commits"], 3)
         self.assertEqual(data["totals"]["layers"], 2)
+        self.assertEqual(data["since"], "")
         self.assertEqual(data["layers"][0]["commits"][0]["subject"], "first")
         json.dumps(data)  # 必须可序列化
 
