@@ -29,5 +29,6 @@
 ```bash
 python3 tools/nemo_ledger.py verify
 python3 tools/nemo_ledger.py doctor
+python3 -m unittest NEMO/test_interop.py
 python3 NEMO/interop.py NEMO/ledger.jsonl ledger/ledger.jsonl
 ```
