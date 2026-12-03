@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "task_id": "<TASK-ID>",
+  "session_id": "<SESSION-ID>",
+  "predecessor_session_id": null,
+  "profile": "LANE_AGENT",
+  "lane": "<LANE>",
+  "branch": "<branch>",
+  "workspace": "<workspace>",
+  "governance_epoch": 1,
+  "constitution_version": "NONE-COMMONS-1.0",
+  "governance_source_sha": "<40-hex>",
+  "read_attestation": {
+    "status": "PENDING",
+    "files_read": [],
+    "machine_gate": "NOT_RUN"
+  },
+  "status": "QUEUED",
+  "last_verified_commit": "<40-hex-or-UNKNOWN>",
+  "completed": [],
+  "active_files": [],
+  "durable_decisions": [],
+  "must_not_change": [],
+  "unresolved": [],
+  "locks": [],
+  "next_unique_task_zh_cn": "Scan the assigned room or task, then select one bounded next action.",
+  "takeover_ready": false,
+  "agent_exchange": {
+    "last_scan": "UNKNOWN",
+    "pending_required": [],
+    "current_work_report": "NONE"
+  },
+  "updated_at": "<ISO-8601>"
+}

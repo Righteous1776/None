@@ -1,0 +1,5 @@
+{
+  "schema": "zeostudio.asset-grants.v1",
+  "grants": [],
+  "note": "No binary Asset Drop grants are active by default."
+}

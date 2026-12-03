@@ -9,13 +9,25 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: repo
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # 需要整部历史，否则查不到删除事件
+      - name: clone (no actions/checkout — see research/0004)
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          git fetch --quiet origin "${{ github.ref }}" || true
+          git checkout --quiet "${{ github.sha }}" || git checkout --quiet FETCH_HEAD
+          git rev-parse --short HEAD
+          echo "object format: $(git rev-parse --show-object-format)"
 
       - uses: actions/setup-python@v5
         with:
