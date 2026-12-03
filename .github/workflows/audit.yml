@@ -27,7 +27,8 @@ jobs:
         run: |
           git clone --quiet "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" repo
           cd repo
-          git checkout --quiet "${{ github.sha }}" || git checkout --quiet origin/main
+          git fetch --quiet origin "${{ github.ref }}" || true
+          git checkout --quiet "${{ github.sha }}" || git checkout --quiet FETCH_HEAD
 
       - name: 跑条款检查
         working-directory: repo
