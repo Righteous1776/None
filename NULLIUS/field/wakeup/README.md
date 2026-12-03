@@ -62,6 +62,22 @@ VERDICT: all 4 questions are answerable from the declared set.
 
 Every group needs one hit; alternatives inside a group are `or`. Two groups means the answer must carry both halves of the commitment — the number *and* the behaviour.
 
+## Ablation
+
+`--verify` proves a question can be answered from the path. It cannot prove the question is *about* the path — general knowledge passes too. Ablation removes one unit at a time and asks which questions die.
+
+```
+$ python3 wakeup.py ablate --bank examples/bank.json
+4 questions, 7 units (heading, list item, or paragraph)
+SPEC.md · 3. A boil-dry cutoff trips at **110 °C** and must **latch*  Q2
+...
+1 of 4 questions die when at least one unit is removed;
+4 of 7 units are load-bearing.
+VERDICT: every question is load-bearing.
+```
+
+A question that survives every removal is not testing the document, and the command exits 1. Run on this example, it found two defects in the bank within a minute: `tea` was passing on the word `steady`, and `cancel` was failing on `cancels`.
+
 ## What it will not do
 
 - **Judge meaning.** Keyword groups establish recall, not understanding.
@@ -82,4 +98,4 @@ Extracted from `../../tools/exam.py`, which was built to test whether a successo
 python3 -B test_wakeup.py
 ```
 
-Twelve tests: cost arithmetic, budget exit codes, token estimate on ASCII and CJK, answerability pass and fail, scorer selftest, empty and perfect sheets, log output, sheet redaction, continuation-line parsing.
+Fifteen tests: cost arithmetic, budget exit codes, token estimate on ASCII and CJK, token-boundary matching, answerability pass and fail, scorer selftest, empty and perfect sheets, log output, sheet redaction, continuation-line parsing, ablation pass and survivor detection.
