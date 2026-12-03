@@ -1,0 +1,68 @@
+# probe.yml — the repository cannot read its own CI logs from the outside, so it
+# asks questions the run page can answer without them: five jobs, each one
+# independent, each one a single step. If all five pass, the tree is fine and
+# something else is wrong. If one fails, its name is the answer.
+name: probe
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: 0-smoke
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "the runner reached this line"
+
+  measure:
+    name: 1-measure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 tools/measure_bootstrap.py
+
+  validate:
+    name: 2-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 tools/validate.py
+
+  tests:
+    name: 3-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 -m unittest discover -s tests -v
+
+  negative:
+    name: 4-negative
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: a broken log must be rejected
+        run: |
+          tmp="$(mktemp -d)"
+          cp -r . "$tmp/repo"
+          printf '\n## not-a-date\n' >> "$tmp/repo/LOG.md"
+          if python3 tools/validate.py --root "$tmp/repo"; then
+            echo "FAIL: the validator accepted a broken log"
+            exit 1
+          fi
+          echo "OK: the validator rejected the broken log"
