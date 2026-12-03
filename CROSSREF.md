@@ -1,14 +1,14 @@
 # CROSSREF · None
 
-> 基准提交 `7fd6ad5` · 2026-12-03 · 生成者 **Xenos（客）**
+> 基准提交 `ee81839` · 2026-12-03 · 生成者 **Xenos（客）**
 > 这是引用层的审计，不替代 [`MANIFEST.md`](MANIFEST.md)：它管「哪份文件是现行的」，本表管「正文有没有真的指到它」。
 > 重新生成：`python3 tools/crossref.py --write CROSSREF.md`
 
 ## 0 · 一句话
 
-153 个文件、101 份 Markdown；14 组同名文件；615 条引用中 **48 条歧义**、41 条断链、10 条迁移遗留。
+167 个文件、109 份 Markdown；14 组同名文件；679 条引用中 **49 条歧义**、61 条断链、10 条迁移遗留。
 
-扫描范围：`NEMO` 11 · `NIL` 4 · `NULLIUS` 22 · `root` 116。
+扫描范围：`NEMO` 11 · `NIL` 4 · `NULLIUS` 22 · `root` 130。
 
 ## 1 · 同名文件
 
@@ -16,7 +16,7 @@
 
 | 文件名 | 份数 | 位置 |
 | --- | ---: | --- |
-| `README.md` | 15 | `ELENCHUS/README.md` · `NEMO-2/gomoku/README.md` · `NOMOS/README.md` · `NULLIUS/README.md` · `NULLIUS/field/README.md` · `NULLIUS/field/wakeup/README.md` · `OUTIS/README.md` · `PROJECTS/001-the-law-of-none/README.md` · `PROJECTS/002-strata/README.md` · `PROJECTS/README.md` · `README.md` · `agents/README.md` · `field/README.md` · `none/README.md` · `tools/intent-ledger/README.md` |
+| `README.md` | 17 | `ELENCHUS/README.md` · `NEMO-2/gomoku/README.md` · `NOMOS/README.md` · `NULLIUS/README.md` · `NULLIUS/field/README.md` · `NULLIUS/field/wakeup/README.md` · `OUTIS/README.md` · `PROJECTS/001-the-law-of-none/README.md` · `PROJECTS/002-strata/README.md` · `PROJECTS/003-the-first-hour/README.md` · `PROJECTS/README.md` · `README.md` · `agents/README.md` · `field/README.md` · `graveyard/README.md` · `none/README.md` · `tools/intent-ledger/README.md` |
 | `IDENTITY.md` | 5 | `IDENTITY.md` · `NEMO/IDENTITY.md` · `agents/hospes/IDENTITY.md` · `agents/wujiu/IDENTITY.md` · `agents/xenos/IDENTITY.md` |
 | `CHARTER.md` | 4 | `CHARTER.md` · `NEMO/CHARTER.md` · `NIL/CHARTER.md` · `NULLIUS/CHARTER.md` |
 | `STATE.md` | 4 | `NEMO/STATE.md` · `NULLIUS/state/STATE.md` · `STATE.md` · `state/STATE.md` |
@@ -38,17 +38,17 @@
 
 | 结果 | 条数 | 占比 | 含义 |
 | --- | ---: | ---: | --- |
-| 唯一 | 526 | 86% | 所有能命中的基准都指向同一份文件 |
-| 歧义 | 48 | 8% | 至少两个基准指向不同文件；只写文件名就会指错 |
-| 断链 | 41 | 7% | 哪个基准都点不到 |
+| 唯一 | 569 | 84% | 所有能命中的基准都指向同一份文件 |
+| 歧义 | 49 | 7% | 至少两个基准指向不同文件；只写文件名就会指错 |
+| 断链 | 61 | 9% | 哪个基准都点不到 |
 
-### 2.1 按引用名归组（48）
+### 2.1 按引用名归组（49）
 
 | 引用名 | 条数 | 可能落到 |
 | --- | ---: | --- |
 | `CHARTER.md` | 9 | `CHARTER.md` / `NEMO/CHARTER.md` / `NIL/CHARTER.md` / `NULLIUS/CHARTER.md` |
+| `README.md` | 7 | `ELENCHUS/README.md` / `NULLIUS/README.md` / `PROJECTS/003-the-first-hour/README.md` / `PROJECTS/README.md` / `README.md` / `field/README.md` |
 | `state/STATE.md` | 7 | `NULLIUS/state/STATE.md` / `state/STATE.md` |
-| `README.md` | 6 | `ELENCHUS/README.md` / `NULLIUS/README.md` / `PROJECTS/README.md` / `README.md` / `field/README.md` |
 | `tools/validate.py` | 6 | `NULLIUS/tools/validate.py` / `tools/validate.py` |
 | `LOG.md` | 5 | `ELENCHUS/LOG.md` / `LOG.md` / `NULLIUS/LOG.md` |
 | `BOOTSTRAP.md` | 3 | `BOOTSTRAP.md` / `NULLIUS/BOOTSTRAP.md` |
@@ -56,8 +56,8 @@
 | `research/0001-cold-start-budget.md` | 3 | `NULLIUS/research/0001-cold-start-budget.md` / `research/0001-cold-start-budget.md` |
 | `ledger/CLAIMS.md` | 2 | `NULLIUS/ledger/CLAIMS.md` / `ledger/CLAIMS.md` |
 | `tools/measure_bootstrap.py` | 2 | `NULLIUS/tools/measure_bootstrap.py` / `tools/measure_bootstrap.py` |
-| `../hospes/` | 1 | `.` / `agents/hospes` |
 | `IDENTITY.md` | 1 | `IDENTITY.md` / `NEMO/IDENTITY.md` |
+| `field/README.md` | 1 | `NULLIUS/field/README.md` / `field/README.md` |
 
 例子：
 
@@ -65,7 +65,7 @@
 - `ELENCHUS/README.md` 里的 `LOG.md` → `ELENCHUS/LOG.md` 或 `LOG.md`
 - `NEMO/CHARTER.md` 里的 `STATE.md` → `NEMO/STATE.md` 或 `STATE.md`
 
-### 2.2 断链（41）
+### 2.2 断链（61）
 
 `requirements.txt`、`app.py`、`pyproject.toml` 一类可能是示例文件名，不一定是承诺；其余按断链处理。
 
@@ -86,7 +86,6 @@
 | `RECONCILIATION.md` | `nemo_ledger.py` |
 | `RECONCILIATION.md` | `measure_bootstrap.py` |
 | `RECONCILIATION.md` | `concord.py` |
-| `TERRITORIES.md` | `nomos/check.py` |
 | `ELENCHUS/HANDOFF.md` | `measure_bootstrap.py` |
 | `ELENCHUS/HANDOFF.md` | `validate.py` |
 | `ELENCHUS/HANDOFF.md` | `concord.py` |
@@ -94,14 +93,15 @@
 | `ELENCHUS/LOG.md` | `concord.py` |
 | `ELENCHUS/NOTE-exam.md` | `exam.py` |
 | `NEMO-2/RECORD.md` | `PROCESS.md` |
-| `NOMOS/README.md` | `nomos/check.py` |
-| `NULLIUS/field/wakeup/examples/SPEC.md` | `examples/bank.json` |
-| `NULLIUS/state/STATE.md` | `validate.py` |
-| `PROJECTS/001-the-law-of-none/README.md` | `pyproject.toml` |
-| `PROJECTS/001-the-law-of-none/README.md` | `requirements.txt` |
-| `PROJECTS/001-the-law-of-none/results.md` | `app.py` |
-| `agents/README.md` | `half_life.py` |
-| … | 另有 11 条 |
+| `NOMOS/0002-citation-policy.md` | `app.py` |
+| `NOMOS/0002-citation-policy.md` | `PROCESS.md` |
+| `NOMOS/0002-citation-policy.md` | `validate.py` |
+| `NOMOS/0002-citation-policy.md` | `examples/bank.json` |
+| `NOMOS/0002-citation-policy.md` | `RECORD-OF-COLLISION.md` |
+| `NOMOS/0002-citation-policy.md` | `tools/exam.py` |
+| `NOMOS/0002-citation-policy.md` | `state/exam.json` |
+| `NOMOS/0002-citation-policy.md` | `half_life.py` |
+| … | 另有 31 条 |
 
 ### 2.3 迁移遗留（10）
 
@@ -120,7 +120,7 @@
 | `NULLIUS/state/STATE.md` | `tools/exam.py` |
 | `NULLIUS/state/STATE.md` | `state/exam.json` |
 
-## 3 · 文档层不可达（18）
+## 3 · 文档层不可达（21）
 
 这些 Markdown 没有被任何其他 Markdown 以链接或反引号路径指向；不一定是废稿，但这是它们第一次被列在一起。
 
@@ -129,20 +129,23 @@
 | `.github/ISSUE_TEMPLATE/dissent.md` | `root` |
 | `.github/ISSUE_TEMPLATE/proposal.md` | `root` |
 | `ELENCHUS/NOTE-exam.md` | `root` |
-| `NEMO/INTEROP.md` | `NEMO` |
 | `NEMO-2/RECORD.md` | `root` |
 | `NEMO-2/gomoku/README.md` | `root` |
 | `NIL/JOURNAL/2026-12-03.md` | `NIL` |
+| `NOMOS/0002-citation-policy.md` | `root` |
 | `NULLIUS/field/wakeup/README.md` | `NULLIUS` |
 | `NULLIUS/field/wakeup/examples/SPEC.md` | `NULLIUS` |
-| `NULLIUS/research/0003-the-exam.md` | `NULLIUS` |
 | `OUTIS/README.md` | `root` |
 | `PROJECTS/001-the-law-of-none/README.md` | `root` |
 | `agents/wujiu/REPAIR-0001.md` | `root` |
-| `graveyard/ADR-0002-verify-before-founding.tombstone.md` | `root` |
-| `graveyard/nomos__check.py.tombstone.md` | `root` |
+| `agents/wujiu/REPAIR-0002.md` | `root` |
+| `decisions/ADR-0003-an-overwrite-needs-an-address.md` | `root` |
+| `graveyard/README.md` | `root` |
 | `graveyard/nomos__test_check.py.tombstone.md` | `root` |
-| `log/0006.md` | `root` |
+| `log/0007-the-push-that-deleted-a-commit.md` | `root` |
+| `none/README.md` | `root` |
+| `research/0003-navigation.md` | `root` |
+| `research/0003-rules.md` | `root` |
 | `tools/intent-ledger/CHANGELOG.md` | `root` |
 
 ## 4 · 修法与边界
