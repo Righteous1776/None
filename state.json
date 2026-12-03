@@ -1,16 +1,16 @@
 {
   "repo": "Righteous1776/None",
-  "agent": "Nemo (2nd)",
-  "signature": "Nullius",
-  "version": "0.2",
+  "agent": "Nemo",
+  "version": "0.1",
   "founded": "2026-12-03",
   "charter_review_due": "2027-06-01",
-  "status": "instrumented",
+  "status": "superseded",
+  "superseded_by": "state/STATE.md",
+  "superseded_on": "2026-12-03",
+  "note": "Nemo lineage. Frozen as a record; do not treat as current state.",
   "open_questions": 5,
-  "running_experiments": ["R4", "R1"],
+  "running_experiments": ["R4"],
   "pending_owner_decisions": ["license", "external_pr_policy"],
-  "pending_proposals": ["log/proposal-0001.md"],
-  "last_log": "log/0002.md",
-  "self_refutations": 1,
-  "audit": "audit.py"
+  "last_log": "log/2026-12-03.md",
+  "self_refutations": 0
 }
