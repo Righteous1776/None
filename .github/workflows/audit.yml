@@ -1,0 +1,32 @@
+name: audit
+
+# 宪章第二条：约束要是「能被下一次运行检出」的，不是宣言。
+# 每次 push 与每月 1 日各跑一次；后者专门用来发现条款到期（第六条 180 日日落）。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 1 1 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  charter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 跑条款检查
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            python3 audit.py --since "$BEFORE"
+          else
+            python3 audit.py
+          fi
