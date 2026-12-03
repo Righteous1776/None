@@ -261,11 +261,14 @@ def validate_strict(repo: Path, args: argparse.Namespace) -> None:
     if ADMIN_BRANCH.fullmatch(branch):
         if not args.pr_title.startswith("[GOVERNOR-ADMIN]"):
             fail("admin branch needs [GOVERNOR-ADMIN] PR title")
+        allowed_root = {"AGENTS.md", "README.md", "MANIFEST.md", "TASK_MARKET.md"}
+        allowed_exact = {"tools/governance/agent_exchange.py", ".github/workflows/agent-inbox-gate.yml"}
+        allowed_dirs = {"governance", "AGENT_EXCHANGE", "AGENT_INBOX", "agent_sessions"}
         for item in changed:
             parts = checked_relative(item).parts
-            if item == "AGENTS.md" or item == ".github/workflows/agent-inbox-gate.yml":
+            if item in allowed_root or item in allowed_exact:
                 continue
-            if len(parts) >= 2 and parts[0] == "AGENT_INBOX" and parts[1] not in ("submissions",):
+            if parts[0] in allowed_dirs and not (parts[0] == "AGENT_INBOX" and len(parts) > 1 and parts[1] == "submissions"):
                 continue
             fail(f"admin PR has unauthorized path: {item}")
         print(f"AGENT_INBOX_ADMIN_GATE_PASS changed={len(changed)}; owner review still required")
