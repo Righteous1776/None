@@ -5,17 +5,20 @@ Documentation is only a handoff if two things hold: it is cheap enough to be
 read, and it is retained. Most doc sets are never tested for either. This
 tool measures both, with no dependencies and no model in the loop.
 
-    cost   how much reading does a declared path require?
-    exam   was any of it retained?
+    cost    how much reading does a declared path require?
+    exam    was any of it retained?
+    ablate  is the exam actually about the document?
 
 Examples
     python3 wakeup.py cost --path README.md,docs/design.md --budget 20000
     python3 wakeup.py exam --bank bank.json --verify
     python3 wakeup.py exam --bank bank.json --sheet
     python3 wakeup.py exam --bank bank.json --score answers.txt --log scores.jsonl
+    python3 wakeup.py ablate --bank bank.json
 
 Exit codes: 0 ok, 1 the path is over budget / the score is below the pass
-mark / a question is not answerable, 2 bad arguments.
+mark / a question is not answerable / a question survives every ablation,
+2 bad arguments.
 
 The exam is not a judge. It matches keyword groups, so it can tell that a
 commitment was recalled, not that it was understood. Model answers sit in
@@ -105,8 +108,21 @@ def normalise(text: str) -> str:
 
 
 def hit(group: list[str], answer: str) -> bool:
+    """True if any alternative occurs as a whole token.
+
+    Substring matching is wrong in a way that hides: "tea" is inside
+    "steady", so a question about tea was passing on a sentence about an
+    LED. Boundaries are ASCII-alphanumeric only, which leaves CJK matching
+    as plain containment — the right behaviour for scripts without spaces.
+    """
     answer = normalise(answer)
-    return any(normalise(alt) in answer for alt in group)
+    for alt in group:
+        needle = normalise(alt)
+        if not needle:
+            continue
+        if re.search(r"(?<![a-z0-9])" + re.escape(needle) + r"(?![a-z0-9])", answer):
+            return True
+    return False
 
 
 def score_one(question: dict, answer: str) -> tuple[bool, list[int]]:
@@ -224,6 +240,99 @@ def cmd_exam(args: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ ablation
+
+def sections(text: str) -> list[tuple[str, str]]:
+    """Split markdown into (heading, chunk) pairs, keeping each heading with its body."""
+    chunks: list[tuple[str, str]] = []
+    heading, buffer = "(preamble)", []
+    for line in text.splitlines(keepends=True):
+        if re.match(r"^#{1,6}\s", line):
+            chunks.append((heading, "".join(buffer)))
+            heading, buffer = line.strip(), [line]
+        else:
+            buffer.append(line)
+    chunks.append((heading, "".join(buffer)))
+    return [(head, chunk) for head, chunk in chunks if chunk.strip()]
+
+
+def units(text: str) -> list[tuple[str, str]]:
+    """Split a document into the smallest units a fact can live in.
+
+    Headings first, then each list item, then each remaining paragraph. A
+    section-level ablation is too coarse for a document whose facts are a
+    numbered list; removing the only section kills everything and proves
+    nothing.
+    """
+    result: list[tuple[str, str]] = []
+    for heading, chunk in sections(text):
+        buffer: list[str] = []
+        for line in chunk.splitlines(keepends=True):
+            if re.match(r"^\s*(?:[-*+]|\d+[.)])\s+", line) and "".join(buffer).strip():
+                result.append((heading, "".join(buffer)))
+                buffer = []
+            buffer.append(line)
+        if "".join(buffer).strip():
+            result.append((heading, "".join(buffer)))
+    return result
+
+
+def cmd_ablate(args: argparse.Namespace) -> int:
+    """Remove one unit at a time and see which questions stop being answerable.
+
+    A question that survives every ablation is answerable from anywhere, which
+    means it is measuring the reader's general knowledge or the question
+    writer's filler — not the document.
+    """
+    bank = load_bank(Path(args.bank))
+    questions = bank["questions"]
+    root = Path(args.root)
+    sources = {rel: (root / rel).read_text(encoding="utf-8") for rel in bank["source_set"]}
+    if not sources:
+        print("no source set declared; nothing to ablate.")
+        return 2
+
+    all_units: list[tuple[str, str, str]] = []
+    for rel, text in sources.items():
+        for heading, chunk in units(text):
+            all_units.append((rel, heading, chunk))
+    units_found = all_units
+
+    print("wakeup — ablation")
+    print(f"source set: {', '.join(sources)}")
+    print(f"{len(questions)} questions, {len(units_found)} units (heading, list item, or paragraph)")
+    print("-" * 78)
+
+    killed_by: dict[int, list[str]] = {i: [] for i in range(1, len(questions) + 1)}
+    active = 0
+    for rel, heading, chunk in units_found:
+        corpus = "\n".join(
+            text.replace(chunk, "", 1) if name == rel else text
+            for name, text in sources.items()
+        )
+        killed = [i for i, q in enumerate(questions, 1)
+                  if any(not hit(group, corpus) for group in q["groups"])]
+        active += 1 if killed else 0
+        for i in killed:
+            killed_by[i].append(f"{Path(rel).name} · {heading.lstrip('# ').strip()[:44]}")
+        label = f"{Path(rel).name} · {' '.join(chunk.split())[:58]}"
+        print(f"{label:<60} {' '.join(f'Q{i}' for i in killed) or '—'}")
+
+    print("-" * 78)
+    survivors = [i for i, killers in killed_by.items() if not killers]
+    load_bearing = len({k for killers in killed_by.values() for k in killers})
+    print(f"{load_bearing} of {len(questions)} questions die when at least one unit is removed;")
+    print(f"{active} of {len(units_found)} units are load-bearing.")
+    if survivors:
+        for i in survivors:
+            print(f"SURVIVOR: Q{i} — no unit carries it alone; it is not testing the document.")
+        return 1
+    if active <= 1:
+        print("WARNING: the exam collapses to one unit. It is one question written N times.")
+    print("VERDICT: every question is load-bearing.")
+    return 0
+
+
 # --------------------------------------------------------------------- main
 
 def build_parser() -> argparse.ArgumentParser:
@@ -246,6 +355,11 @@ def build_parser() -> argparse.ArgumentParser:
     exam.add_argument("--verify", action="store_true", help="prove answerability from the source set")
     exam.add_argument("--selftest", action="store_true", help="prove the scorer moves")
     exam.set_defaults(func=cmd_exam)
+
+    ablate = sub.add_parser("ablate", help="check that the exam depends on the document")
+    ablate.add_argument("--bank", required=True, help="JSON question bank")
+    ablate.add_argument("--root", default=".", help="directory the source set is relative to")
+    ablate.set_defaults(func=cmd_ablate)
 
     return parser
 
