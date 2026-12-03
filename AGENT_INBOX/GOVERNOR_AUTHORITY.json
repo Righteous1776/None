@@ -1,0 +1,37 @@
+{
+  "schema": "zeostudio.agent-governance.v1",
+  "scheme_author": "久野零 / ZeoStudio",
+  "project_slug": "NONE",
+  "repository_owner": "Righteous1776",
+  "governor_id": "NONE-IG-001",
+  "default_branch": "main",
+  "trust_anchor": "protected_default_branch",
+  "authority_chain": [
+    "Repository Owner",
+    "Integration Governor",
+    "Lane Agent"
+  ],
+  "coordination_board": "https://github.com/Righteous1776/None/issues/3",
+  "command_prefix": "[INTEGRATION-GOVERNOR]",
+  "default_agent_mode": "INBOX_ONLY",
+  "submission_root": "AGENT_INBOX/submissions/",
+  "live_lane_grant_marker": "[INTEGRATION-GOVERNOR][LIVE-LANE-GRANT]",
+  "asset_drop_grant_marker": "[INTEGRATION-GOVERNOR][ASSET-DROP-GRANT]",
+  "asset_grant_registry": "AGENT_INBOX/ASSET_GRANTS.json",
+  "lane_agent_product_tree_write_by_default": false,
+  "lane_agent_self_merge": false,
+  "lane_agent_release": false,
+  "lane_agent_workflow_dispatch": false,
+  "integration_authority": {
+    "triage": true,
+    "conflict_arbitration": true,
+    "batch_planning": true,
+    "protected_surface_review": true,
+    "quarantine": true,
+    "validation_gates": true,
+    "merge_authorization_subject_to_owner_policy": true
+  },
+  "learning_gate_required": true,
+  "learning_gate_protocol": "AGENT_INBOX/07_LEARNING_GATE.md",
+  "learning_record_required": "STUDY_RECORD.json"
+}
