@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "repository": "Righteous1776/None",
+  "owner": "Righteous1776",
+  "governors": [
+    {
+      "task_id": "NONE-GOVERNOR-CORE",
+      "identity": "NONE-IG-001",
+      "profile": "INTEGRATION_GOVERNOR",
+      "status": "ACTIVE",
+      "capabilities": [
+        "TASK_ASSIGNMENT",
+        "ROOM_MODERATION",
+        "TASK_TRIAGE",
+        "DISPUTE_ARBITRATION",
+        "INBOX_TRIAGE",
+        "BATCH_PLANNING"
+      ],
+      "scope": "shared_commons",
+      "delegated_by": "Righteous1776",
+      "authority_source": "governance/OWNER_DELEGATION.md"
+    }
+  ],
+  "note": "Repository office record, not cryptographic proof. Verify current default branch and Owner ACL."
+}
