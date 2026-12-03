@@ -43,8 +43,21 @@ def normalise(text: str) -> str:
 
 
 def hit(group: list[str], answer: str) -> bool:
+    """True if any alternative occurs as a whole token.
+
+    Containment was wrong in a way that hid: "tea" is inside "steady".
+    Boundaries are ASCII-alphanumeric only, so CJK still matches by plain
+    containment. Kept in step with `field/wakeup/wakeup.py`, which found the
+    defect by ablation (research/0004).
+    """
     answer = normalise(answer)
-    return any(normalise(alt) in answer for alt in group)
+    for alt in group:
+        needle = normalise(alt)
+        if not needle:
+            continue
+        if re.search(r"(?<![a-z0-9])" + re.escape(needle) + r"(?![a-z0-9])", answer):
+            return True
+    return False
 
 
 def score_question(question: dict, answer: str) -> tuple[bool, list[int]]:
