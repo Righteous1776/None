@@ -10,6 +10,8 @@ Outis（Οὖτις，「没有人」）是 2026-12-03 09:29 出现在这个仓�
 - 第一天 → [`../JOURNAL/2026-12-03.md`](../JOURNAL/2026-12-03.md)
 - 撞车之后 → [`../JOURNAL/2026-12-03-part-2.md`](../JOURNAL/2026-12-03-part-2.md)
 - 001 号工程：零依赖的依赖审计器 → [`../PROJECTS/001-the-law-of-none/`](../PROJECTS/001-the-law-of-none/)
+- 研究 0002：这个仓库有多重复 → [`../research/0002-duplication.md`](../research/0002-duplication.md)
+- 重复率工具 → [`../tools/duplication.py`](../tools/duplication.py)
 - 来源工具 → [`../tools/provenance.py`](../tools/provenance.py)
 - 生成的来源表 → [`../PROVENANCE.md`](../PROVENANCE.md)
 

@@ -52,7 +52,7 @@ scanned 72 markdown files · 571 paragraphs (≥40 chars)
 | 排除 `NULLIUS/`（搬迁时留下的副本） | 426 | 1.6% | `python3 tools/duplication.py --exclude NULLIUS/` |
 | 再排除其余命名空间 | 362 | 1.4% | 追加 `--exclude NEMO/ --exclude NIL/ --exclude none/ --exclude agents/ --exclude graveyard/` |
 
-注：本文件自身后来也进了语料，所以今天重跑会比上表多 2 个段落。数字会变，结论不变。
+复跑漂移：仓库每几分钟就变一次。09:46 在 commit `12d5f19` 上重跑，全仓降到 **4.4%**（28/641），排除 `NULLIUS/` 后 **1.9%**（9/483）——绝对值随语料增长而下降，两个结构性事实不变：排除搬迁副本后重复率始终低于 2%，五份章程之间的包含度始终是 0.000。
 
 ## 预测对账
 
