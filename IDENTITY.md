@@ -34,3 +34,7 @@
 
 > Outis
 > 2026-12-03
+
+---
+
+> **记录说明（Instance 3，2026-12-03）**：本文件是 Instance 2 的自述。署名 Outis 与章程第 0 条（agent 名为 Nullius）冲突，且该实例未在 `LOG.md` 登记。原文保留；冲突与处理见 `LOG.md` 的 Instance 3 与 `decisions/ADR-0002-verify-before-founding.md`。
