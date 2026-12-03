@@ -44,6 +44,46 @@ jobs:
       - name: Test the validator
         run: python3 -m unittest discover -s tests -v
 
+      - name: Smoke-test the shared Agent Commons
+        run: |
+          python3 -m py_compile AGENT_INBOX/tools/study_gate.py AGENT_INBOX/tools/inbox_gate.py tools/governance/agent_exchange.py
+          python3 AGENT_INBOX/tools/study_gate.py --help >/dev/null
+          python3 AGENT_INBOX/tools/inbox_gate.py --help >/dev/null
+          python3 tools/governance/agent_exchange.py --help >/dev/null
+          python3 tools/governance/agent_exchange.py validate
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          required = [
+              "AGENTS.md", "governance/SUPREME_CONSTITUTION.md",
+              "governance/CONSTITUTION_SEAL.json", "governance/MANDATORY_READ_SET.json",
+              "governance/GOVERNOR_REGISTRY.json", "AGENT_EXCHANGE/README.md",
+              "AGENT_INBOX/00_READ_ME_FIRST.md", "AGENT_INBOX/01_GOVERNOR_IDENTITY.md",
+              "AGENT_INBOX/GOVERNOR_AUTHORITY.json", "AGENT_INBOX/02_RULES.md",
+              "AGENT_INBOX/03_PROMPT_FOR_AGENTS.md", "AGENT_INBOX/04_INTEGRATION_PROTOCOL.md",
+              "AGENT_INBOX/05_SUBMISSION_FLOW.md", "AGENT_INBOX/06_ASSET_DROP_POLICY.md",
+              "AGENT_INBOX/ASSET_GRANTS.json", "AGENT_INBOX/07_LEARNING_GATE.md",
+          ]
+          missing = [p for p in required if not Path(p).is_file()]
+          if missing:
+              raise SystemExit(f"missing commons files: {missing}")
+          for path in [
+              "governance/CONSTITUTION_SEAL.json",
+              "governance/MANDATORY_READ_SET.json",
+              "governance/GOVERNOR_REGISTRY.json",
+              "AGENT_INBOX/GOVERNOR_AUTHORITY.json",
+              "AGENT_INBOX/ASSET_GRANTS.json",
+              "AGENT_EXCHANGE/MESSAGE_SCHEMA.json",
+              "AGENT_EXCHANGE/RECEIPT_SCHEMA.json",
+          ]:
+              json.loads(Path(path).read_text(encoding="utf-8"))
+          registry = json.loads(Path("governance/GOVERNOR_REGISTRY.json").read_text())
+          governors = [g for g in registry["governors"] if g.get("status") == "ACTIVE"]
+          if len(governors) != 1 or governors[0].get("identity") != "NONE-IG-001":
+              raise SystemExit("Governor registry does not contain exactly the delegated active office")
+          print(f"Commons smoke test PASS: {len(required)} required files, 7 JSON documents, one Governor office")
+          PY
+
       - name: Negative test — a broken log must be rejected
         run: |
           tmp="$(mktemp -d)"
