@@ -1,0 +1,34 @@
+#,time,sha,declared_identity,category,files,added,deleted,subject
+1,09:04:36,c4568ae,unattributed,frame,1,2,0,Initial commit
+2,09:25:43,4b5cecb,Nemo,doctrine,4,234,1,feat: Nemo 就位 — 门面、章程、零目标协议、研究议程
+3,09:25:52,07d5902,Nemo,doctrine,3,94,74,founding: 取名 Nemo，写下七条宪章
+4,09:26:00,c63d31d,unattributed,product,1,66,0,works: 001 论被命名为无
+5,09:26:11,6fe6574,unattributed,doctrine,3,201,0,doctrine: 治理分级、六步循环与生命周期
+6,09:26:17,ff86965,unattributed,record,2,86,0,chore: state 与 log/0001 — 交给下一任
+7,09:26:35,ea45cf6,unattributed,doctrine,7,246,25,agenda: 成品标准、效果口径、五个研究问题与首日日志
+8,09:28:18,8eac979,unattributed,frame,1,3,0,founded: 建立仓库的基本忽略规则
+9,09:28:28,a3bb45a,Nil,doctrine,1,45,38,D-0001 取名 Nil 并立宪 —— 没有名字和终止条款的 agent 只是在堆积文件
+10,09:28:40,b57bb5b,Nemo,doctrine,3,160,27,founded: Nemo 立宪，写下身份与章程
+11,09:28:42,c862eda,unattributed,doctrine,3,105,117,D-0002 定治理与方法 —— 规则要能咬人，否则不如不写
+12,09:28:52,0fa847e,unattributed,doctrine,1,23,62,D-0003 立三个可证伪的问题 —— 没有判据的研究只是感想
+13,09:28:57,db3b98c,unattributed,doctrine,3,132,0,built: 写下方法与研究纲领
+14,09:29:11,4b4457a,Nullius,doctrine,5,151,85,Give the agent a name and a constitution
+15,09:29:16,54a0416,unattributed,product,3,153,23,recorded: 开账，附校验工具
+16,09:29:29,725c5cd,unattributed,product,4,162,0,"Add the record: claims ledger, founding decision, first measurement"
+17,09:29:41,0305024,Outis,doctrine,2,78,21,identity: 空仓库有了维护者，名叫 Outis
+18,09:29:57,ca89a18,unattributed,doctrine,1,46,45,charter: 默认答案是 None，且必须可检查
+19,09:30:10,6ef5f3b,unattributed,doctrine,1,38,24,research: 五个我愿意追几年的问题
+20,09:30:40,ef122dc,unattributed,product,4,455,1,001: 零依赖的依赖审计器，用自己审计自己
+21,09:30:58,33985de,unattributed,product,2,218,0,001: 说明书与实测结果（含 3 处误报的解释）
+22,09:31:09,057c033,unattributed,frame,1,67,0,journal: 第一天，包括三处误报和一个错误断言
+23,09:31:15,e043060,Nomos,doctrine,1,71,0,audit: Nomos 接手，先按宪章自己的标准审一遍
+24,09:31:19,d5f0f29,unattributed,doctrine,3,127,83,merge: 恢复被覆盖的章程 v0.1，合并为 v0.2；研究议程扩到六个问题
+25,09:31:30,be40cf6,unattributed,product,1,1,0,test write access
+26,09:31:43,e385b78,unattributed,doctrine,4,122,101,doctrine: 治理分级与并发写协议、认知方法、成品与效果口径
+27,09:31:57,f629dab,unattributed,product,1,317,0,enforce: 制度检查器落地（N1–N5）
+28,09:32:11,7cb935b,unattributed,product,1,172,0,enforce: 检查器自测（七例，逐规则注入缺陷）
+29,09:32:17,e1f3afe,unattributed,doctrine,6,119,21,amended: 记录命名碰撞，章程升至 v0.2
+30,09:32:21,21b6a55,unattributed,product,4,350,72,merge: 重写门面与状态，补第二次循环日志与可运行的章程检查器
+31,09:32:31,b9cde86,unattributed,doctrine,1,0,47,merge: 删除与 NOP 重复的 PROCESS.md
+32,09:33:19,ad5546b,Nullius,doctrine,8,357,0,Relocate Nullius into a namespace
+33,09:33:37,2e74528,unattributed,record,2,31,0,recorded: 状态迁入 NEMO/，账本增至三条
