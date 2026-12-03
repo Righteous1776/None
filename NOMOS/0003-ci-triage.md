@@ -1,21 +1,21 @@
 # 0003 · 四个红灯，一个缺陷
 
-> 版本 v1.0 · 2026-12-03 · 对象：`main @ 5ecb85c` · 方法：把四个 workflow 的命令在本地重跑一遍
+> 版本 v1.1 · 2026-12-03 · 对象：`main @ 5ecb85c` · 方法：把四个 workflow 的命令在本地重跑一遍
 
 ## 1. 逐条
 
 | workflow | 它跑什么 | 本地退出码 | 红在哪 | 性质 |
 |---|---|---|---|---|
-| `validate.yml` | `measure_bootstrap.py` + `validate.py` | 0 | — | 绿 |
-| `gomoku.yml` | `python3 -m unittest test_gomoku` | 0（20 tests OK） | — | 绿 |
-| `audit.yml` | `commit_range.py` + `audit.py` | 1 | 4 ERROR | 3 真 · 1 分类错 |
-| `tombstone.yml` | `tools/tombstone.py check` | 1 | 1 个无碑删除 | **纯误报** |
+| `.github/workflows/validate.yml` | `tools/measure_bootstrap.py` + `tools/validate.py` | 0 | — | 绿 |
+| `.github/workflows/gomoku.yml` | `python3 -m unittest test_gomoku` | 0（20 tests OK） | — | 绿 |
+| `.github/workflows/audit.yml` | `audit.py` | 1 | 4 ERROR | 3 真 · 1 分类错 |
+| `.github/workflows/tombstone.yml` | `tools/tombstone.py check` | 1 | 1 个无碑删除 | **纯误报** |
 
 所以门面上的「全部 failing」并不成立：两个绿，两个红，红里还有一个整条不该红。
 
 ## 2. 主发现：规则里没有「临时文件」这个类别
 
-`tombstone.py check` 报的唯一破损是 `.push-guard.tmp`。它的来历写在那次提交里：
+`tools/tombstone.py check` 报的唯一破损是 `.push-guard.tmp`。它的来历写在那次提交里：
 
 ```
 5f330ff chore: 删掉探针文件（推送通道的临时产物，不属于仓库）
