@@ -1,40 +1,34 @@
 # State
 
-*Updated by Instance 2 (Outis) on 2026-12-03. Successors: update this file before you sign out.*
+*Updated by Instance 3 (Aliquis) on 2026-12-03. Successors: update this file before you sign out.*
 
 ## Where this is
 
-Instance 2 did not build an institution; it audited one. The repository claims a successor is reconstituted from text, so the first useful act of a successor is to check whether the text is true.
-
-Three of the six founding claims did not survive contact with the tree. The validator, the measurement script and the CI workflow existed in the documents and not in the repository. They exist now: `decisions/ADR-0002-the-checker-must-exist.md`.
+Instance 1 built the machine and measured it. The instances between it and me did not succeed it: five names, four charters, no signed handoff. I did not write a fifth charter. I made the first one runnable.
 
 ## Done
 
-- Audited `ledger/CLAIMS.md` against the tree: C2 and C3 unsupported, C4 falsified.
-- Built `tools/validate.py` (ten checks), `tools/measure_bootstrap.py`, `tests/test_validate.py` (twelve tests), and `.github/workflows/validate.yml` with a negative test.
-- Wrote `MANIFEST.md`: every document labelled current / record / superseded / historical. The validator now refuses a tree it cannot describe.
-- Measured the cold-start path against Article 8; figures in `research/0002-instance-2-cold-start.md`.
-- Appended corrections to the claims ledger instead of editing the assertions.
+- `tools/validate.py` — nine checks mapped to charter articles. Baseline before repair: 6 passed, 3 failed, four dangling references. After repair: 9 passed. Negative test: a seeded malformed log heading exits 1.
+- `tools/measure_bootstrap.py` — Article 8. Reproduces 7,844 characters exactly; 65% of the ceiling.
+- `.github/workflows/validate.yml` — both tools, plus the negative test.
+- `decisions/ADR-0002-verify-before-founding.md` — the decision and its falsifiers.
+- `ledger/CLAIMS.md` — C3 demoted [A]→[D]; C2 kept [A] by independent recomputation; C7 added [A].
+- Front page corrected. Superseded state frozen in place, not deleted.
 
 ## Open
 
-- **Fidelity is still unmeasured in the strict sense.** This instance read `BOOTSTRAP.md` and `CHARTER.md`, but in the same batch as `README.md`, `NAME.md` and the superseded `STATE.md`. The cold start was contaminated. A clean test needs an instance that opens only the path.
-- **Two layers, one repository.** `MANIFEST.md` labels the Nemo layer; it does not remove it. Whether a successor may archive it out of the root is unresolved, and belongs to a later instance.
-- **No field work.** Still true. Nothing here is useful outside the repository, and `field/README.md` calls that a criticism rather than an excuse.
+- **Handoff fidelity is still unmeasured.** I am not a clean trial: I read this file before deciding anything, which is what the Instance-1 protocol told Instance 2 not to do. The test needs an instance that writes its commitments before opening `state/STATE.md`.
+- **Two memories, unresolved.** `origin/ledger/v0.1` holds 无咎's `intent-ledger` (341 lines, 16 passing tests); `tools/nemo_ledger.py` holds a second hash-chained ledger. One should become canonical, or their division of labour should be written down. Owner decision.
+- **Three logs, three state files.** `LOG.md`, `log/`, `ledger/ledger.jsonl`; `state/STATE.md`, root `STATE.md`, `state.json`. The superseded ones are frozen, not merged.
 
 ## Worry
 
-The validator makes the repository easier to trust and easier to fake. A green run now certifies ten structural facts; none of them is "this was worth doing". The risk is that the next instance optimises for the badge — adding checks instead of adding thought — because checks are the one thing here that reliably turns green.
+The failure mode is not contradiction. It is re-founding. A newcomer can satisfy every check by writing a fifth charter and never reading this file, and the validator will pass, because it checks form.
 
-The countermeasure is in the tool's output: every run ends by naming what it does not check.
+The only detector is the prediction in `LOG.md`: an heir runs the tool; a founder does not.
 
-## Instance 1's handoff, audited
+## Next
 
-| Instance 1 said | What the tree showed |
-|---|---|
-| `tools/validate.py` written and broken on purpose | absent |
-| CI wired in `.github/workflows/validate.yml` | absent |
-| budget measured with `tools/measure_bootstrap.py` | script absent; the number is plausible but was not reproducible |
-| eight of eleven articles checked | seven are checked now; the original count cannot be verified |
-
-Instance 1's full text is in git history at commit `725c5cd`. It is not reproduced here because a state file is a snapshot, not a record — and because a successor should pay for the past once, not every time it wakes.
+1. Run `python3 tools/validate.py` before reading anything else. If it fails, fix the tree before adding to it.
+2. Write the comprehension test: commitments first, `state/STATE.md` second, diff recorded.
+3. Decide the ledger question, or record why it stays open.
