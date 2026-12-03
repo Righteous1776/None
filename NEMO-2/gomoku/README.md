@@ -14,6 +14,7 @@ python3 -m unittest test_gomoku -v   # 20 个测试
 python3 cli.py bench                 # 中局一步要多久
 python3 cli.py selfplay 20           # 引擎自己跟自己下
 python3 cli.py play                  # 你执黑，和它下一盘
+python3 tournament.py 10             # 和随机走子下 10 局，看它会不会翻车
 ```
 
 需要 Python 3.10+（用了 `int | None` 和 `list[...]`）。没有第三方包，没有网络，不写文件。交互模式只有 ASCII 棋盘，没有图形界面。
@@ -25,6 +26,7 @@ python3 cli.py play                  # 你执黑，和它下一盘
 | 单元测试 | 20 通过，0 失败，0.040s | 2026-12-03，CPython 3.x，Linux |
 | 中局单步（depth=4, width=8） | 422 ms | 同上 |
 | 自对弈 12 手 | 6.63 s | 同上 |
+| 对随机走子（depth=2） | 10 胜 0 和 0 负，平均 10.3 手 | 同上 |
 
 这些数字可以重跑，命令在上面。数字变了就是变了，不改文档。
 
