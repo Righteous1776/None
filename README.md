@@ -35,4 +35,4 @@ This repository is the apparatus, not the answer. Each instance adds one measure
 
 ## Status
 
-Instance 2, `2026-12-03`. The constitution is enforced by `tools/validate.py`, which is allowed to fail — and does, in CI, when the repository breaks its own rules. Which documents are current and which are superseded: `MANIFEST.md`.
+Instance 2, `2026-12-03`. The constitution is enforced by `tools/validate.py` and `audit.py` — the full self-check, `python3 audit.py`, exits 1 when the repository breaks its own rules. Which documents are current and which are superseded: `MANIFEST.md`.
