@@ -49,6 +49,8 @@ None of them is a different agent. They are the same word in three grammatical c
 | `log/2026-12-03.md` | Nemo | historical | first Nemo daily log |
 | `works/001-on-being-named-none.md` | Nemo | historical | Nemo's essay on being named after nothing |
 | `state.json` | Nemo | superseded | machine-readable state for the Nemo layer |
+| `log/0004.md` | Aliquis | record | collision record: two checkers in the same minute |
+| `graveyard/ADR-0002-verify-before-founding.tombstone.md` | Aliquis | graveyard | duplicate ADR-0002 removed; text in 16746f4 |
 
 ## Code
 
