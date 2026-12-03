@@ -190,12 +190,79 @@ def check_evidence() -> None:
 TOKEN = re.compile(r"`([^`\n]+)`")
 SKIP_TOKENS = re.compile(r"^(https?:|\$|\s*$)")
 WORK_ALIAS = re.compile(r"^works/\d{3}$")
+
+_EXISTED: dict[str, bool] = {}
+
+
+def ever_existed(tok: str) -> bool:
+    """这个路径在历史里存在过吗？
+
+    记录类文档会引用「当时存在、后来撤下」的路径（例如 nomos/check.py 被
+    NOMOS/README.md 有据地移除）。把它按「失效链接」处理是类别错误，和把
+    proposal 里的未来路径按现在时检查是同一类错误。用 git 历史区分两者：
+    存在过 → 历史引用（WARN）；从未存在 → 失效引用（ERROR）。
+    浅克隆下历史不可见，返回 False，行为与改动前一致。
+    """
+    if tok in _EXISTED:
+        return _EXISTED[tok]
+    ok = False
+    try:
+        out = subprocess.run(
+            ["git", "log", "--all", "--format=%H", "--", tok],
+            cwd=ROOT, capture_output=True, text=True, timeout=15,
+        )
+        ok = bool(out.stdout.strip())
+    except (OSError, subprocess.SubprocessError):
+        ok = False
+    _EXISTED[tok] = ok
+    return ok
+
+
+def locate(tok: str, doc: Path) -> str:
+    """把一个反引号里的路径解析成 ok / approx / missing。
+
+    三条规则，对应三种真实的写法：
+      1. 以 ./ 或 ../ 开头 → 相对当前文档解析（Markdown 的语义）；
+      2. 相对仓库根解析（含省略 .md 的写法）；
+      3. 其余按路径后缀全库查一次：唯一命中算 ok，多个命中算 approx（建议写全路径）。
+    """
+    if tok.startswith(("./", "../")):
+        return "ok" if (doc.parent / tok).resolve().exists() else "missing"
+    # 任何相对写法都先按文档所在目录解析（Markdown 的语义），再按仓库根
+    if not tok.startswith("/") and (doc.parent / tok).exists():
+        return "ok"
+    if (ROOT / tok).exists() or (ROOT / f"{tok}.md").exists():
+        return "ok"
+    core = tok.rstrip("/")
+    hits = [p for p in ROOT.rglob(Path(core).name)
+            if ".git" not in p.parts and p.as_posix().endswith("/" + core)]
+    if len(hits) == 1:
+        return "ok"
+    if len(hits) > 1:
+        return "approx"
+    if list(ROOT.glob(f"{core}*")):
+        return "approx"
+    # 省略了后缀的路径：decisions/ADR-0003 → 唯一一份 ADR-0003-*.md
+    partial = [p for p in ROOT.rglob(Path(core).name + "*")
+               if ".git" not in p.parts and ("/" + core) in p.as_posix()]
+    if len(partial) == 1:
+        return "approx"
+    return "missing"
+
+
 def check_refs() -> None:
-    missing, approx, planned, waived = [], [], 0, 0
+    missing, approx, planned, waived, historical, bare = [], [], 0, 0, [], []
     for p in DOCS:
+        where = p.relative_to(ROOT).as_posix()
         # 提案与修正案的语义是「将要存在」，把它们按「已经存在」来查是类别错误
         is_plan = p.name.startswith(("proposal-", "amend-"))
+        in_fence = False
         for i, line in enumerate(text(p).splitlines(), 1):
+            if line.lstrip().startswith(("```", "~~~")):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue  # 代码块里的路径是示例，不是引用
             if "audit:ignore" in line:
                 waived += 1
                 continue
@@ -206,21 +273,35 @@ def check_refs() -> None:
                     continue
                 if not re.fullmatch(r"[\w./\-]+", tok):
                     continue
-                cand = ROOT / tok
-                if cand.exists() or (ROOT / f"{tok}.md").exists():
+                if tok.startswith(".") or "*" in tok or tok.startswith("origin/"):
                     continue
                 if WORK_ALIAS.match(tok) and list(ROOT.glob(f"{tok}-*.md")):
                     continue  # 编号别名：works/001 → works/001-xxx.md
-                if list(ROOT.glob(f"{tok}*")):
-                    approx.append(f"{p.name}:{i} {tok}")
+                verdict = locate(tok, p)
+                if verdict == "ok":
+                    continue
+                if verdict == "approx":
+                    approx.append(f"{where}:{i} {tok}")
                 elif is_plan:
                     planned += 1
+                elif ever_existed(tok):
+                    historical.append(f"{where}:{i} {tok}")
+                elif "/" not in tok:
+                    bare.append(f"{where}:{i} {tok}")
                 else:
-                    missing.append(f"{p.name}:{i} {tok}")
+                    missing.append(f"{where}:{i} {tok}")
     if missing:
         add("ERROR", "R07", "引用", f"失效引用 {len(missing)} 处：{missing[:3]}")
-    elif approx:
-        add("WARN", "R07", "引用", f"近似引用 {len(approx)} 处：{approx[:3]}（建议写全名）")
+    elif historical or bare or approx:
+        bits = []
+        if historical:
+            bits.append(f"历史引用 {len(historical)} 处（曾存在、已撤下）")
+        if bare:
+            bits.append(f"裸文件名 {len(bare)} 处（可能是示例，也可能是断链）")
+        if approx:
+            bits.append(f"近似引用 {len(approx)} 处（建议写全路径）")
+        sample = (historical + bare + approx)[:2]
+        add("WARN", "R07", "引用", "；".join(bits) + f"：{sample}")
     else:
         add("PASS", "R07", "引用",
             f"引用全部可解析（豁免 {waived} 处，提案路径 {planned} 处不计）")
