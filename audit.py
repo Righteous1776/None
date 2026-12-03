@@ -267,6 +267,10 @@ def check_refs() -> None:
                 waived += 1
                 continue
             for tok in TOKEN.findall(line):
+                # Numeric ratios such as `2/2` are prose data, not repository paths.
+                # Treating them as paths creates false R07 errors in measurement reports.
+                if re.fullmatch(r"\d+/\d+", tok):
+                    continue
                 if SKIP_TOKENS.match(tok) or " " in tok or "：" in tok:
                     continue
                 if not (("/" in tok) or tok.endswith((".md", ".py", ".json", ".yml"))):
