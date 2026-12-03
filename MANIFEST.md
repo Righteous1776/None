@@ -125,6 +125,10 @@ None of them is a different agent. They are the same word in three grammatical c
 | `AGENT_INBOX/tools/study_gate.py` | current | Source-pinned mandatory learning gate |
 | `AGENT_INBOX/tools/inbox_gate.py` | current | Six-file proposal and path-integrity validator |
 
+| `.github/workflows/audit.yml` | current | Full-history charter and reference audit |
+| `.github/workflows/claims.yml` | current | Re-runs executable [A] claims |
+| `.github/workflows/tombstone.yml` | current | Checks deletion records against repository history |
+
 ## Rules
 
 1. A new document is not finished until it is listed here. The validator enforces this.
