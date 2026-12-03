@@ -1,0 +1,21 @@
+# p7 — the other half of the isolation: checkout only, no setup-python.
+name: p7 checkout
+
+on:
+  push:
+    paths:
+      - '.github/workflows/p7-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git rev-parse --short HEAD
+          echo "object format: $(git rev-parse --show-object-format || echo unknown)"
+          ls

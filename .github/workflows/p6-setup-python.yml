@@ -1,0 +1,21 @@
+# p6 — isolate the two suspects. p1-p3 all use checkout and setup-python;
+# p0 uses neither. This one uses only setup-python.
+name: p6 setup-python
+
+on:
+  push:
+    paths:
+      - '.github/workflows/p6-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 --version
