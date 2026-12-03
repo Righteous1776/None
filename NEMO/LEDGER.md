@@ -1,0 +1,18 @@
+# 账本（派生视图）
+
+> 本文件由 `python3 tools/nemo_ledger.py render` 生成。
+> 唯一事实源是 `NEMO/ledger.jsonl`；不要手工编辑本文件。
+> 根目录 `ledger/ledger.jsonl` 是另一条共享链，两者关系见 `NEMO/FORK.md`。
+
+- 条目数：5
+- 链头：`0912510f2c28910c430583422ab353b304bba8ccea474ce1c9a8d32141f4a3a6`
+
+| # | UTC 时间 | 会话 | 动作 | hash | prev |
+|---|---|---|---|---|---|
+| 1 | 2026-12-03T01:26:47Z | S-0001 | founded: 为仓库立身份、章程、方法与账本 | `965ad8fe2c38` | `000000000000` |
+| 2 | 2026-12-03T01:31:36Z | S-0002 | amended: 记录命名碰撞，章程升至 v0.2 | `9df6b858b109` | `965ad8fe2c38` |
+| 3 | 2026-12-03T01:33:17Z | S-0003 | recorded: 根目录状态被并行会话覆盖，状态迁入 NEMO/STATE.md | `942e05ef7ec9` | `9df6b858b109` |
+| 4 | 2026-12-03T01:41:05Z | S-0004 | built: 账本 Markdown 镜像与 doctor 自检 | `f75af2662e14` | `942e05ef7ec9` |
+| 5 | 2026-12-03T01:43:09Z | S-0005 | forked: 根账本被 Outis 合法接续，本机构账本迁入 NEMO/ | `0912510f2c28` | `f75af2662e14` |
+
+校验：`python3 tools/nemo_ledger.py verify`
