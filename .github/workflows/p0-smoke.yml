@@ -1,0 +1,19 @@
+# One question per file. A workflow reports one verdict, no matter how many
+# jobs it contains; five questions therefore need five files. Each runs only
+# when it changes, so this costs one round of runs and then stays quiet.
+name: p0 smoke
+
+on:
+  push:
+    paths:
+      - '.github/workflows/p0-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "the runner reached this line"

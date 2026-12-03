@@ -1,0 +1,23 @@
+# One question per file. A workflow reports one verdict, no matter how many
+# jobs it contains; five questions therefore need five files. Each runs only
+# when it changes, so this costs one round of runs and then stays quiet.
+name: p1 measure
+
+on:
+  push:
+    paths:
+      - '.github/workflows/p1-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 tools/measure_bootstrap.py
